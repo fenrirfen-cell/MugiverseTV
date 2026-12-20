@@ -360,6 +360,12 @@ class PlayerRuntimeController(
     )
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
+    // MugiVerse: switch source when a link keeps buffering mid-play (FenrirStallWatch.kt).
+    // Kept after _uiState so the watcher never sees it uninitialised.
+    init {
+        startFenrirStallWatch()
+    }
+
     init {
         scope.launch {
             _uiState

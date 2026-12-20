@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 object FenrirSourceFallback {
     private const val PREFS = "fenrir_source_fallback"
+
+    /** A link that keeps buffering this long mid-play is switched (same as the phone app). */
+    const val STALL_SECONDS = 25L
     private const val KEY_ENABLED = "enabled"
 
     private val _enabled = MutableStateFlow<Boolean?>(null)

@@ -119,7 +119,8 @@ internal fun PlaybackStreamSelectionSection(
     SettingsToggleRow(
         title = "Try the next source automatically",
         subtitle = "When a link fails or doesn't start in time, play the next source that has the episode, " +
-            "in your add-on order. Works for links you pick too.",
+            "in your add-on order. Works for links you pick too, and when a link keeps buffering " +
+            "mid-play (it continues at the same spot).",
         checked = fenrirOn,
         onToggle = {
             com.nuvio.tv.ui.screens.player.FenrirSourceFallback.setEnabled(fenrirContext, !fenrirOn)

@@ -77,16 +77,19 @@ internal fun PlayerRuntimeController.showErrorUnlessSourceFallback(errorMessage:
  */
 internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
     errorMessage: String,
-    startupTimeout: Boolean = false
+    startupTimeout: Boolean = false,
+    /** MugiVerse: the link started but keeps buffering mid-play; switch and continue at the same spot. */
+    stalled: Boolean = false
 ): Boolean {
     if (sourceFallbackJob?.isActive == true) return true
     // Fenrir: also falls back for links you picked, once the engine switch had its turn.
     val fenrir = FenrirSourceFallback.isEnabled(context)
     if (!streamAutoPlayFallbackActive && !fenrir) return false
+    if (stalled && !fenrir) return false
     if (autoSwitchInternalPlayerOnErrorEnabled) {
-        if (!fenrir || !(startupTimeout || startupEngineFailoverTriggered)) return false
+        if (!fenrir || !(startupTimeout || stalled || startupEngineFailoverTriggered)) return false
     }
-    if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed) return false
+    if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed && !stalled) return false
     val failedUrl = currentStreamUrl
     if (failedUrl.isBlank() || (failedUrl != autoSelectedSourceUrl && !fenrir)) return false
     if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) {
@@ -148,7 +151,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
                 val failedName = failedAddonName?.takeIf { it.isNotBlank() } ?: "That source"
                 android.widget.Toast.makeText(
                     context,
-                    "$failedName didn't load. Trying ${playable.addonName}… " +
+                    "$failedName ${if (stalled) "kept buffering" else "didn't load"}. Trying ${playable.addonName}… " +
                         "($sourceFallbackAttempts of $streamAutoPlayFallbackMaxSources)",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
