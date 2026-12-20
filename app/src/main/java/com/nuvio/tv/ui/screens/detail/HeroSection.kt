@@ -356,6 +356,14 @@ fun HeroContentSection(
                             )
                         }
 
+                        // MugiVerse: rating badge; select it for the scores behind it and reviews.
+                        com.nuvio.tv.fenrir.MugiRatingBadge.Badge(
+                            meta = meta,
+                            tmdbRating = tmdbRating,
+                            mdbListRatings = mdbListRatings,
+                            onFocused = onHeroActionFocused
+                        )
+
                         if (trailerAvailable) {
                             ActionIconButtonPainter(
                                 painter = trailerPainter,
