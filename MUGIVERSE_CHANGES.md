@@ -38,6 +38,7 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionViewModel.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/settings/LayoutHomeSettings.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackAutoPlaySettings.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/settings/ThemeSettingsScreen.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/settings/ThemeSettingsViewModel.kt`
