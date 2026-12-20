@@ -79,7 +79,10 @@ class PartyRepository @Inject constructor(
     private val _sharedStream = MutableStateFlow<PartyStream?>(null)
     val sharedStream: StateFlow<PartyStream?> = _sharedStream.asStateFlow()
 
-    private val _available = MutableStateFlow(serverConfiguration.capabilities.watchParty)
+    // MugiVerse TV: legacy Watch Party is always off (see LegacyWatchParty).
+    private val _available = MutableStateFlow(
+        serverConfiguration.capabilities.watchParty && !com.nuvio.tv.fenrir.LegacyWatchParty.disabled
+    )
     val available: StateFlow<Boolean> = _available.asStateFlow()
 
     val canUse: StateFlow<Boolean> = combine(_available, authManager.authState) { available, auth ->
@@ -127,6 +130,7 @@ class PartyRepository @Inject constructor(
     fun refreshAvailability() {
         scope.launch {
             if (!serverConfiguration.capabilities.watchParty) return@launch
+            if (com.nuvio.tv.fenrir.LegacyWatchParty.disabled) return@launch
             val enabled = runRemote { api.enabled() } ?: return@launch
             _available.value = enabled
             if (!enabled) finish(PartyEvent.Ended)

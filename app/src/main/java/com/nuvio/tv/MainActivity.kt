@@ -1134,8 +1134,11 @@ open class MainActivity : ComponentActivity() {
                             }
                             is AppDeepLink.Party -> {
                                 pendingDeepLinkUrl.value = null
-                                navController.navigate(Screen.WatchParty.createRoute(deepLink.code)) {
-                                    launchSingleTop = true
+                                // MugiVerse TV: legacy Watch Party links are ignored (see LegacyWatchParty).
+                                if (!com.nuvio.tv.fenrir.LegacyWatchParty.disabled) {
+                                    navController.navigate(Screen.WatchParty.createRoute(deepLink.code)) {
+                                        launchSingleTop = true
+                                    }
                                 }
                             }
                             is AppDeepLink.AddonInstall -> {
