@@ -418,15 +418,33 @@ private fun PlaybackNavHost(
                     navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
                 }
             )
-            // FENRIR TV ▾: pick a CloudStream source for Home (only when you have one).
-            if (!fenrirSources.isNullOrEmpty()) {
-                com.nuvio.tv.fenrir.FenrirSourceButton(
-                    sourceName = null,
-                    onClick = { fenrirViewModel.refreshSources(); fenrirPickerOpen = true },
-                    modifier = androidx.compose.ui.Modifier
-                        .align(androidx.compose.ui.Alignment.TopEnd)
-                        .padding(top = 20.dp, end = 32.dp)
+            // MugiVerse header: Surprise me, and MUGIVERSE TV ▾ to pick a CloudStream source for Home
+            // (that one only when you have a source).
+            val mugiHomeViewModel: com.nuvio.tv.ui.screens.home.HomeViewModel =
+                androidx.hilt.navigation.compose.hiltViewModel()
+            androidx.compose.foundation.layout.Row(
+                modifier = androidx.compose.ui.Modifier
+                    .align(androidx.compose.ui.Alignment.TopEnd)
+                    .padding(top = 20.dp, end = 32.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                com.nuvio.tv.fenrir.MugiSurpriseMe.Button(
+                    onClick = {
+                        val pick = com.nuvio.tv.fenrir.MugiSurpriseMe.pick(mugiHomeViewModel.uiState.value)
+                        if (pick != null) {
+                            navController.navigate(Screen.Detail.createRoute(pick.id, pick.apiType))
+                        } else {
+                            Toast.makeText(fenrirContext, "Nothing new to surprise you with yet", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 )
+                if (!fenrirSources.isNullOrEmpty()) {
+                    com.nuvio.tv.fenrir.FenrirSourceButton(
+                        sourceName = null,
+                        onClick = { fenrirViewModel.refreshSources(); fenrirPickerOpen = true }
+                    )
+                }
             }
             }
             if (fenrirPickerOpen) {
