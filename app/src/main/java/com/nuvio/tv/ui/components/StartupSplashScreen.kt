@@ -27,7 +27,7 @@ import androidx.tv.material3.Text
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 /**
- * Fenrir opening screen, like the phone app: near-black with "FENRIR", a short red line
+ * MugiVerse TV opening screen: near-black with "MUGIVERSE", a short red line
  * and "TV", then a small loading spinner while the app gets ready.
  * The profile colour / background parameters are kept for the caller but no longer drawn.
  */
@@ -60,11 +60,11 @@ fun StartupSplashScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "FENRIR",
+                text = "MUGIVERSE",
                 color = Color.White,
                 fontSize = 52.sp,
-                letterSpacing = 18.sp,
-                modifier = Modifier.padding(start = 18.dp)
+                letterSpacing = 14.sp,
+                modifier = Modifier.padding(start = 14.dp)
             )
             Spacer(Modifier.height(18.dp))
             Box(

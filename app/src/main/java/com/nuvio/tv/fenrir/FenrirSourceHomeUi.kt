@@ -98,7 +98,7 @@ fun fenrirPlayRoute(
 
 // ------------------------------------------------------------------ source button + picker
 
-/** "FENRIR TV ▾" pill: shows which site Home is showing and opens the list of sites. */
+/** "MUGIVERSE TV ▾" pill: shows which site Home is showing and opens the list of sites. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun FenrirSourceButton(sourceName: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -121,7 +121,7 @@ fun FenrirSourceButton(sourceName: String?, onClick: () -> Unit, modifier: Modif
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("FENRIR", fontSize = 14.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
+            Text("MUGIVERSE", fontSize = 14.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.width(5.dp))
             Text("TV", fontSize = 10.sp, letterSpacing = 2.sp, color = Red, fontWeight = FontWeight.SemiBold)
             Text(" ▾", fontSize = 13.sp)

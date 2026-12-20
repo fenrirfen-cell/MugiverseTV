@@ -19,13 +19,13 @@ class UpdateRepository @Inject constructor(
             val owner = BuildConfig.GITHUB_OWNER
             val repo = BuildConfig.GITHUB_REPO
 
-            // Fenrir TV: its builds are published as "fenrirtv-..." releases next to the phone
-            // app's; take the newest of those, whatever the channel.
+            // MugiVerse TV: its builds are published as "mugiversetv-..." releases (older ones as
+            // "fenrirtv-...") next to the phone app's; take the newest of those, whatever the channel.
             if (BuildConfig.FENRIR_TV) {
                 val response = gitHubReleaseApi.getReleases(owner = owner, repo = repo)
                 if (!response.isSuccessful) error("GitHub API error: ${response.code()}")
                 val (dto, asset) = response.body().orEmpty()
-                    .filter { !it.draft && it.tagName.orEmpty().startsWith("fenrirtv-") }
+                    .filter { !it.draft && it.tagName.orEmpty().let { t -> t.startsWith("mugiversetv-") || t.startsWith("fenrirtv-") } }
                     .firstNotNullOfOrNull { release ->
                         AbiSelector.chooseBestApkAsset(release.assets)?.let { release to it }
                     }

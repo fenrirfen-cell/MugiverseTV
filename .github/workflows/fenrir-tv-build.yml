@@ -1,7 +1,7 @@
-# Fenrir TV build (signed with the repo secrets).
-name: Fenrir TV build
+# MugiVerse TV build (signed with the repo secrets). Formerly "Fenrir TV".
+name: MugiVerse TV build
 
-# Builds Fenrir TV (this fork of NuvioTV) and publishes it as a GitHub release.
+# Builds MugiVerse TV (this fork of NuvioTV) and publishes it as a GitHub release.
 # Once a day it checks for a new official NuvioTV *release* (not daily commits);
 # only when there is one (or when you press "Run workflow") does it build.
 
@@ -9,7 +9,7 @@ on:
   schedule:
     - cron: "17 7 * * *"
   workflow_dispatch:
-  # Build whenever Fenrir TV changes are pushed (the schedule only runs from the default branch).
+  # Build whenever MugiVerse TV changes are pushed (the schedule only runs from the default branch).
   push:
     branches: [fenrir-tv]
     paths-ignore:
@@ -56,9 +56,9 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             git merge --abort || true
-            echo "::warning::NuvioTV $TAG clashes with Fenrir TV changes; building without it."
+            echo "::warning::NuvioTV $TAG clashes with MugiVerse TV changes; building without it."
             gh issue create --title "NuvioTV $TAG needs a manual merge" \
-              --body "The automatic merge of official NuvioTV $TAG into $BRANCH hit a conflict. Fenrir TV keeps building from the last good version." || true
+              --body "The automatic merge of official NuvioTV $TAG into $BRANCH hit a conflict. MugiVerse TV keeps building from the last good version." || true
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -98,7 +98,7 @@ jobs:
             touch local.properties local.dev.properties
             keytool -genkeypair -v -keystore "$RUNNER_TEMP/test.jks" -storepass android -keypass android \
               -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Fenrir TV test,O=Fenrir,C=US" >/dev/null 2>&1
+              -dname "CN=MugiVerse TV test,O=MugiVerse,C=US" >/dev/null 2>&1
             {
               echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/test.jks"
               echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
@@ -138,21 +138,25 @@ jobs:
         run: |
           OUT=app/build/outputs/apk/full/debug
           VER=$(grep -m1 'versionName = "' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          # Tags keep the "fenrirtv-" prefix so TVs still on Fenrir TV builds find this update.
+          # (The app accepts "mugiversetv-" too; switch the prefix once every TV has updated.)
           TAG="fenrirtv-${VER}-r${GITHUB_RUN_NUMBER}"
-          NAME="FenrirTV-${VER}-r${GITHUB_RUN_NUMBER}"
+          NAME="MugiVerseTV-${VER}-r${GITHUB_RUN_NUMBER}"
           cp "$OUT/app-full-universal-debug.apk"   "${NAME}-universal.apk"
           cp "$OUT/app-full-arm64-v8a-debug.apk"   "${NAME}-arm64-v8a.apk"
           cp "$OUT/app-full-armeabi-v7a-debug.apk" "${NAME}-armeabi-v7a.apk"
           # Same APK under a fixed name, so one link (and one Downloader code) always gets the newest:
-          # https://github.com/fenrirfen-cell/NuvioTV/releases/latest/download/FenrirTV.apk
+          # https://github.com/fenrirfen-cell/NuvioTV/releases/latest/download/MugiVerseTV.apk
+          # FenrirTV.apk stays as a copy so older links and Downloader codes keep working.
+          cp "$OUT/app-full-armeabi-v7a-debug.apk" "MugiVerseTV.apk"
           cp "$OUT/app-full-armeabi-v7a-debug.apk" "FenrirTV.apk"
-          NOTES="Fenrir TV build ${GITHUB_RUN_NUMBER}, based on official NuvioTV ${{ steps.merge.outputs.tag }}.
+          NOTES="MugiVerse TV build ${GITHUB_RUN_NUMBER}, based on official NuvioTV ${{ steps.merge.outputs.tag }}.
 
           Most TVs and sticks: download the **armeabi-v7a** or **universal** APK.
-          Always-newest link (for the Downloader app): https://github.com/${{ github.repository }}/releases/latest/download/FenrirTV.apk"
-          gh release create "$TAG" "FenrirTV.apk" "${NAME}-universal.apk" "${NAME}-arm64-v8a.apk" "${NAME}-armeabi-v7a.apk" \
-            --title "Fenrir TV ${VER} (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES" --target "$(git rev-parse HEAD)"
-          # Keep only the 5 newest Fenrir TV releases.
+          Always-newest link (for the Downloader app): https://github.com/${{ github.repository }}/releases/latest/download/MugiVerseTV.apk"
+          gh release create "$TAG" "MugiVerseTV.apk" "FenrirTV.apk" "${NAME}-universal.apk" "${NAME}-arm64-v8a.apk" "${NAME}-armeabi-v7a.apk" \
+            --title "MugiVerse TV ${VER} (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES" --target "$(git rev-parse HEAD)"
+          # Keep only the 5 newest MugiVerse TV releases.
           gh release list --limit 100 --json tagName,createdAt --jq '.[] | select(.tagName|startswith("fenrirtv-")) | .tagName' \
             | tail -n +6 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done
 
@@ -165,19 +169,19 @@ jobs:
           VER=$(grep -m1 'versionName = "' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
           # Tag doesn't start with "fenrirtv-", so the app's updater never offers it.
           TAG="test-fenrirtv-${VER}-r${GITHUB_RUN_NUMBER}"
-          NAME="FenrirTV-TEST-${VER}-r${GITHUB_RUN_NUMBER}"
+          NAME="MugiVerseTV-TEST-${VER}-r${GITHUB_RUN_NUMBER}"
           cp "$OUT/app-full-universal-debug.apk"   "${NAME}-universal.apk"
           cp "$OUT/app-full-armeabi-v7a-debug.apk" "${NAME}-armeabi-v7a.apk"
           cp "$OUT/app-full-arm64-v8a-debug.apk"   "${NAME}-arm64-v8a.apk"
-          NOTES="TEST build of Fenrir TV (build ${GITHUB_RUN_NUMBER}), made without this repo's secrets.
+          NOTES="TEST build of MugiVerse TV (build ${GITHUB_RUN_NUMBER}), made without this repo's secrets.
 
-          - Signed with a throwaway key: before installing a normal Fenrir TV build later, uninstall this one.
+          - Signed with a throwaway key: before installing a normal MugiVerse TV build later, uninstall this one.
           - No API keys: TMDB info (incl. Spanish show info and the drama side of Ani-drama), Trakt, Simkl and MDBList don't work.
           - Add-ons, CloudStream plugins, Anime (AniList), playback and Modo español links work.
 
           Most TVs and sticks: download the **armeabi-v7a** or **universal** APK."
           gh release create "$TAG" "${NAME}-universal.apk" "${NAME}-armeabi-v7a.apk" "${NAME}-arm64-v8a.apk" \
-            --prerelease --title "Fenrir TV TEST ${VER} (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES" --target "$(git rev-parse HEAD)"
+            --prerelease --title "MugiVerse TV TEST ${VER} (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES" --target "$(git rev-parse HEAD)"
           # Keep only the 2 newest test builds.
           gh release list --limit 100 --json tagName --jq '.[] | select(.tagName|startswith("test-fenrirtv-")) | .tagName' \
             | tail -n +3 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done

@@ -14,6 +14,6 @@ enum class AppTheme(val displayName: String) {
     AMBER("Amber"),
     ROSE("Rose"),
     WHITE("White"),
-    /** Fenrir TV: near-black with coral red (default). */
-    FENRIR("Fenrir")
+    /** MugiVerse TV (was Fenrir TV): near-black with coral red (default). Key stays FENRIR for saved settings. */
+    FENRIR("MugiVerse")
 }

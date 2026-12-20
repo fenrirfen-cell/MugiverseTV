@@ -25,7 +25,8 @@ import androidx.tv.material3.Text
 val FenrirWordmarkRed = Color(0xFFFF4D57)
 
 /**
- * Fenrir TV wordmark: "FENRIR" with a smaller red "TV" beside it (the phone app says "READ").
+ * MugiVerse TV wordmark: "MUGIVERSE" with a smaller red "TV" beside it.
+ * (Placeholder until the Phase 2 design system; same style as the old Fenrir TV wordmark.)
  * Sized to fit the height (and width, when bounded) it is given. The old Nuvio logo pictures
  * ([drawableOverride], [contentScale]) are no longer drawn; the parameters stay for callers.
  */
@@ -37,7 +38,7 @@ fun BrandWordmark(
     alpha: Float = 1f,
     @Suppress("UNUSED_PARAMETER") drawableOverride: Int? = null
 ) {
-    val description = contentDescription ?: "Fenrir TV"
+    val description = contentDescription ?: "MugiVerse TV"
     BoxWithConstraints(
         modifier = modifier
             .alpha(alpha)
@@ -45,13 +46,13 @@ fun BrandWordmark(
         contentAlignment = Alignment.Center
     ) {
         val byHeight: Dp = if (constraints.hasBoundedHeight) maxHeight * 0.6f else 22.dp
-        val byWidth: Dp = if (constraints.hasBoundedWidth) maxWidth / 7.8f else byHeight
+        val byWidth: Dp = if (constraints.hasBoundedWidth) maxWidth / 10.4f else byHeight
         val main: Dp = min(byHeight, byWidth).coerceAtLeast(8.dp)
         FenrirWordmarkText(main)
     }
 }
 
-/** The two words, with "FENRIR" at [mainSize] tall type. */
+/** The two words, with "MUGIVERSE" at [mainSize] tall type. */
 @Composable
 fun FenrirWordmarkText(mainSize: Dp, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
@@ -59,10 +60,10 @@ fun FenrirWordmarkText(mainSize: Dp, modifier: Modifier = Modifier) {
     with(density) {
         Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
             Text(
-                text = "FENRIR",
+                text = "MUGIVERSE",
                 color = Color.White,
                 fontSize = mainSize.toSp(),
-                letterSpacing = (mainSize * 0.23f).toSp(),
+                letterSpacing = (mainSize * 0.16f).toSp(),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 softWrap = false

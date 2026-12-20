@@ -75,7 +75,7 @@ internal object VersionUtils {
         raw?.let { Regex("-r(\\d+)$").find(it.trim())?.groupValues?.get(1)?.toIntOrNull() }
 
     fun isRemoteNewer(remote: String?, local: String?): Boolean {
-        // Fenrir TV: compare build numbers when both carry one ("fenrirtv-1.2.0-r12" vs "1.2.0-r11").
+        // Fenrir TV: compare build numbers when both carry one ("mugiversetv-1.2.0-r12" vs "1.2.0-r11").
         val remoteBuild = fenrirBuild(remote)
         val localBuild = fenrirBuild(local) ?: com.nuvio.tv.BuildConfig.FENRIR_BUILD.takeIf { it > 0 }
         if (remoteBuild != null && localBuild != null) return remoteBuild > localBuild
