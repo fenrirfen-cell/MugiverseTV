@@ -60,7 +60,8 @@ object MugiTop10 {
         val row = CatalogRow(
             addonId = ADDON_ID,
             addonName = "MugiVerse",
-            addonBaseUrl = "mugiverse://top10",
+            // Blank: the show page then looks the title up in all your add-ons.
+            addonBaseUrl = "",
             catalogId = CATALOG_ID,
             catalogName = if (SpanishApp.enabled || FenrirSpanishMode.enabled.value) "Top 10 series" else "Top 10 TV Shows",
             type = ContentType.SERIES,
