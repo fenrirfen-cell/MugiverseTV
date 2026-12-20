@@ -364,6 +364,9 @@ fun HeroContentSection(
                             onFocused = onHeroActionFocused
                         )
 
+                        // MugiVerse: "Previously…" recap and characters, up to where you are (TV shows).
+                        com.nuvio.tv.fenrir.MugiStoryMemory.Button(meta = meta, onFocused = onHeroActionFocused)
+
                         if (trailerAvailable) {
                             ActionIconButtonPainter(
                                 painter = trailerPainter,

@@ -141,6 +141,7 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AnimeRepository.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/DramaRepository.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/detail/FenrirFoundIn.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/home/MugiHomeRows.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirPlayerBackChoices.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirSourceFallback.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirStallWatch.kt`
