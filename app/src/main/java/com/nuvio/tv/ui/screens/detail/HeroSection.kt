@@ -364,6 +364,9 @@ fun HeroContentSection(
                             onFocused = onHeroActionFocused
                         )
 
+                        // MugiVerse: Follow (Coming up row on Home).
+                        com.nuvio.tv.fenrir.MugiFollow.Button(meta = meta, onFocused = onHeroActionFocused)
+
                         // MugiVerse: "Previously…" recap and characters, up to where you are (TV shows).
                         com.nuvio.tv.fenrir.MugiStoryMemory.Button(meta = meta, onFocused = onHeroActionFocused)
 
@@ -392,6 +395,9 @@ fun HeroContentSection(
                     if (foundInTarget != null) {
                         FenrirFoundInRow(target = foundInTarget)
                     }
+
+                    // MugiVerse: official streaming / rent / buy services (TMDB, JustWatch credit).
+                    com.nuvio.tv.fenrir.MugiWhereToWatch.Section(meta = meta)
 
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
