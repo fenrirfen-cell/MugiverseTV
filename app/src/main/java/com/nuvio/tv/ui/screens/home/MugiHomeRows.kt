@@ -17,7 +17,6 @@ internal suspend fun HomeViewModel.mugiHomeRows(displayRows: List<CatalogRow>): 
     val withTop = MugiTop10.withRow(displayRows, rebuild)
     val mugiIds = setOf(MugiFollow.CATALOG_ID, MugiForYou.CATALOG_ID, MugiRediscover.CATALOG_ID)
     val base = withTop.filterNot { it.catalogId in mugiIds }
-    val insertAt = if (base.firstOrNull()?.catalogId == MugiTop10.CATALOG_ID) 1 else 0
 
     val state = _uiState.value
     val inContinue = state.continueWatchingItems.map { item ->
@@ -39,7 +38,10 @@ internal suspend fun HomeViewModel.mugiHomeRows(displayRows: List<CatalogRow>): 
     val forYou = MugiForYou.row(appContext, profileId, seeds, rebuild)
     val rediscover = MugiRediscover.row(progress, saved, inContinue)
 
-    val extra = listOfNotNull(comingUp, forYou, rediscover)
-    if (extra.isEmpty()) return base
-    return base.take(insertAt) + extra + base.drop(insertAt)
+    val hidden = com.nuvio.tv.fenrir.MugiHomeRowSettings.hidden(appContext)
+    val extra = listOfNotNull(comingUp, forYou, rediscover).filterNot { it.catalogId in hidden }
+    val visibleBase = base.filterNot { it.catalogId == MugiTop10.CATALOG_ID && MugiTop10.CATALOG_ID in hidden }
+    val at = if (visibleBase.firstOrNull()?.catalogId == MugiTop10.CATALOG_ID) 1 else 0
+    if (extra.isEmpty()) return visibleBase
+    return visibleBase.take(at) + extra + visibleBase.drop(at)
 }

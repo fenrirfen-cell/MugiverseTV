@@ -213,6 +213,8 @@ internal fun LayoutHomeContentSection(
             }
         )
     }
+    // MugiVerse: switches for its own Home rows (Top 10, Coming up, For you, Rediscover).
+    com.nuvio.tv.fenrir.MugiHomeRowSettings.Toggles()
 }
 
 @Composable
