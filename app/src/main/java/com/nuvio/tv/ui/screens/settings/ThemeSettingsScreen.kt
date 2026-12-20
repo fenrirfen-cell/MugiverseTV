@@ -323,6 +323,8 @@ fun ThemeSettingsContent(
                     value = uiState.selectedFont.displayName,
                     onClick = { showFontDialog = true }
                 )
+                // MugiVerse TV Español is Spanish only: no language picker, Modo español always on.
+                if (!com.nuvio.tv.fenrir.SpanishApp.enabled) {
                 SettingsActionRow(
                     title = stringResource(R.string.appearance_language),
                     subtitle = stringResource(R.string.appearance_language_subtitle),
@@ -343,6 +345,7 @@ fun ThemeSettingsContent(
                         }
                     }
                 )
+                }
             }
         }
         SettingsVerticalScrollIndicators(state = themeScrollState)

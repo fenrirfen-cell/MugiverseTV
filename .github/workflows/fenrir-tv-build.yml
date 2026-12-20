@@ -160,6 +160,35 @@ jobs:
           gh release list --limit 100 --json tagName,createdAt --jq '.[] | select(.tagName|startswith("fenrirtv-")) | .tagName' \
             | tail -n +6 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done
 
+      # MugiVerse TV Español: the separate Spanish-only app (app id com.fenrirread.tv.es), same code.
+      - name: Build Spanish app
+        if: steps.decide.outputs.build == 'true' && steps.keys.outputs.ready == 'true'
+        run: ./gradlew :app:assembleFullDebug -Pdebuggable=false -PmugiverseSpanish=true --stacktrace
+
+      - name: Publish Spanish release
+        if: steps.decide.outputs.build == 'true' && steps.keys.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OUT=app/build/outputs/apk/full/debug
+          VER=$(grep -m1 'versionName = "' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          # Only the Spanish app's updater takes "mugiversetv-es-" releases.
+          TAG="mugiversetv-es-${VER}-r${GITHUB_RUN_NUMBER}"
+          NAME="MugiVerseTV-Espanol-${VER}-r${GITHUB_RUN_NUMBER}"
+          cp "$OUT/app-full-universal-debug.apk"   "${NAME}-universal.apk"
+          cp "$OUT/app-full-arm64-v8a-debug.apk"   "${NAME}-arm64-v8a.apk"
+          cp "$OUT/app-full-armeabi-v7a-debug.apk" "${NAME}-armeabi-v7a.apk"
+          cp "$OUT/app-full-armeabi-v7a-debug.apk" "MugiVerseTV-Espanol.apk"
+          NOTES="MugiVerse TV Español, build ${GITHUB_RUN_NUMBER}: la app solo en español (se instala junto a MugiVerse TV).
+
+          La mayoría de televisores: descarga el APK **armeabi-v7a** o **universal**.
+          Las nuevas versiones llegan por el actualizador de la propia app."
+          # --latest=false keeps /releases/latest pointing at the main app for the Downloader link.
+          gh release create "$TAG" "MugiVerseTV-Espanol.apk" "${NAME}-universal.apk" "${NAME}-arm64-v8a.apk" "${NAME}-armeabi-v7a.apk" \
+            --latest=false --title "MugiVerse TV Español ${VER} (build ${GITHUB_RUN_NUMBER})" --notes "$NOTES" --target "$(git rev-parse HEAD)"
+          gh release list --limit 100 --json tagName --jq '.[] | select(.tagName|startswith("mugiversetv-es-")) | .tagName' \
+            | tail -n +6 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done
+
       - name: Publish TEST build (no secrets yet)
         if: steps.decide.outputs.build == 'true' && steps.keys.outputs.ready == 'test'
         env:

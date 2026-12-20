@@ -40,7 +40,8 @@ object FenrirSpanishMode {
     fun init(context: Context) {
         if (loaded) return
         loaded = true
-        _enabled.value = prefs(context).getBoolean(KEY_ENABLED, false)
+        _enabled.value = SpanishApp.enabled || prefs(context).getBoolean(KEY_ENABLED, false)
+        SpanishApp.applyAtStart(context)
     }
 
     fun setEnabledFlag(context: Context, enabled: Boolean) {

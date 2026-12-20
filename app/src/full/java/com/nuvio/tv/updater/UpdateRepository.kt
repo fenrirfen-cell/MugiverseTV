@@ -25,7 +25,7 @@ class UpdateRepository @Inject constructor(
                 val response = gitHubReleaseApi.getReleases(owner = owner, repo = repo)
                 if (!response.isSuccessful) error("GitHub API error: ${response.code()}")
                 val (dto, asset) = response.body().orEmpty()
-                    .filter { !it.draft && it.tagName.orEmpty().let { t -> t.startsWith("mugiversetv-") || t.startsWith("fenrirtv-") } }
+                    .filter { !it.draft && com.nuvio.tv.fenrir.SpanishApp.isOwnRelease(it.tagName.orEmpty()) }
                     .firstNotNullOfOrNull { release ->
                         AbiSelector.chooseBestApkAsset(release.assets)?.let { release to it }
                     }

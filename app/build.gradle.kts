@@ -659,6 +659,17 @@ androidComponents {
     onVariants { variant ->
         // Its own app next to NuvioTV (debug builds too, which NuvioTV renames above).
         if (variant.buildType != "benchmark") variant.applicationId.set("com.fenrirread.tv")
+        // MugiVerse TV Español: build with -PmugiverseSpanish=true (separate app, Spanish only).
+        val spanish = project.findProperty("mugiverseSpanish")?.toString() == "true"
+        if (spanish && variant.buildType != "benchmark") variant.applicationId.set("com.fenrirread.tv.es")
+        variant.buildConfigFields?.put(
+            "MUGIVERSE_SPANISH",
+            com.android.build.api.variant.BuildConfigField("boolean", spanish.toString(), "Spanish-only app"),
+        )
+        variant.manifestPlaceholders.put(
+            "mugiverseAppLabel",
+            if (spanish) "MugiVerse TV Español" else "@string/app_name",
+        )
         variant.buildConfigFields?.put(
             "FENRIR_TV",
             com.android.build.api.variant.BuildConfigField("boolean", "true", "Fenrir TV build"),
