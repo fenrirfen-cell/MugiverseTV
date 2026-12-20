@@ -31,6 +31,9 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - `app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/home/HomeViewModelCatalogPipeline.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeController.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerSourceFallback.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt`
@@ -121,6 +124,7 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 ## Files MugiVerse added outside the fenrir package (A)
 
 - `.github/workflows/fenrir-tv-build.yml`
+- `MUGIVERSE_CHANGES.md`
 - `app/src/full/java/com/nuvio/tv/core/plugin/cloudstream/FenrirCloudStreamBrowserImpl.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaCalendar.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaComponents.kt`
@@ -139,3 +143,4 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - `app/src/main/java/com/nuvio/tv/ui/screens/detail/FenrirFoundIn.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirPlayerBackChoices.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirSourceFallback.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirStallWatch.kt`
