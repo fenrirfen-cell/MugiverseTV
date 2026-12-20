@@ -86,7 +86,7 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(
     if (autoSwitchInternalPlayerOnErrorEnabled) {
         if (!fenrir || !(startupTimeout || startupEngineFailoverTriggered)) return false
     }
-    if (hasRenderedFirstFrame) return false
+    if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed) return false
     val failedUrl = currentStreamUrl
     if (failedUrl.isBlank() || (failedUrl != autoSelectedSourceUrl && !fenrir)) return false
     if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) {

@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.tracking.TrackingProviderId
 import com.nuvio.tv.data.simkl.SimklAnimeIdPreference
+import com.nuvio.tv.data.simkl.SimklRewatchMode
+import com.nuvio.tv.data.simkl.coerceSimklWatchedThresholdPercent
 import com.nuvio.tv.domain.model.LibrarySourceMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +18,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -59,6 +62,8 @@ class TraktSettingsDataStore @Inject constructor(
         val DEFAULT_MORE_LIKE_THIS_SOURCE = MoreLikeThisSourcePreference.TRAKT
         const val MIN_CONTINUE_WATCHING_DAYS_CAP = 7
         const val MAX_CONTINUE_WATCHING_DAYS_CAP = 365
+        const val DEFAULT_SIMKL_WATCHED_THRESHOLD_PERCENT = 80
+        const val DEFAULT_MDBLIST_WATCHED_THRESHOLD_PERCENT = 80
     }
 
     private fun store(profileId: Int = profileManager.activeProfileId.value) =
@@ -77,6 +82,15 @@ class TraktSettingsDataStore @Inject constructor(
     private val rememberedLibrarySourceModeKey = stringPreferencesKey("remembered_library_source_mode")
     private val moreLikeThisSourceKey = stringPreferencesKey("more_like_this_source")
     private val simklAnimeIdPreferenceKey = stringPreferencesKey("simkl_anime_id_preference")
+    /*
+     * The rewatch settings belong here even though they carry SIMKL in the name: this store is the
+     * cross-provider tracking store and `simkl_anime_id_preference` already sits next to them. The
+     * keys are new, so nothing is migrated. The mode is stored as `mode.name`, the threshold as an
+     * `Int` inside `coerceSimklWatchedThresholdPercent`.
+     */
+    private val simklRewatchModeKey = stringPreferencesKey("simkl_rewatch_mode")
+    private val simklWatchedThresholdPercentKey = intPreferencesKey("simkl_watched_threshold_percent")
+    private val mdbListWatchedThresholdPercentKey = intPreferencesKey("mdblist_watched_threshold_percent")
     private val ratingSourceKey = stringPreferencesKey("rating_source")
 
     val continueWatchingDaysCap: Flow<Int> = profileManager.activeProfileId.flatMapLatest { pid ->
@@ -122,6 +136,15 @@ class TraktSettingsDataStore @Inject constructor(
 
     suspend fun getWatchProgressSource(profileId: Int): WatchProgressSource =
         WatchProgressSource.fromStorage(store(profileId).data.first()[watchProgressSourceKey])
+
+    /**
+     * [profileId]'s stored progress source, read from that profile's own store. Unlike [watchProgressSource],
+     * it never holds another profile's value, e.g. the previous profile's right after a switch.
+     */
+    fun observeWatchProgressSource(profileId: Int): Flow<WatchProgressSource> =
+        store(profileId).data.map { prefs ->
+            WatchProgressSource.fromStorage(prefs[watchProgressSourceKey])
+        }.distinctUntilChanged()
 
     suspend fun getLibrarySourceMode(profileId: Int): LibrarySourceMode {
         val stored = store(profileId).data.first()[librarySourceModeKey]
@@ -260,6 +283,46 @@ class TraktSettingsDataStore @Inject constructor(
     suspend fun setSimklAnimeIdPreference(preference: SimklAnimeIdPreference) {
         store().edit { prefs ->
             prefs[simklAnimeIdPreferenceKey] = preference.name
+        }
+    }
+
+    val simklRewatchMode: Flow<SimklRewatchMode> = profileManager.activeProfileId.flatMapLatest { pid ->
+        factory.get(pid, FEATURE).data.map { prefs ->
+            SimklRewatchMode.fromStorage(prefs[simklRewatchModeKey])
+        }
+    }
+
+    suspend fun setSimklRewatchMode(mode: SimklRewatchMode) {
+        store().edit { prefs ->
+            prefs[simklRewatchModeKey] = mode.name
+        }
+    }
+
+    val simklWatchedThresholdPercent: Flow<Int> = profileManager.activeProfileId.flatMapLatest { pid ->
+        factory.get(pid, FEATURE).data.map { prefs ->
+            coerceSimklWatchedThresholdPercent(
+                prefs[simklWatchedThresholdPercentKey] ?: DEFAULT_SIMKL_WATCHED_THRESHOLD_PERCENT
+            )
+        }
+    }
+
+    suspend fun setSimklWatchedThresholdPercent(percent: Int) {
+        store().edit { prefs ->
+            prefs[simklWatchedThresholdPercentKey] = coerceSimklWatchedThresholdPercent(percent)
+        }
+    }
+
+    val mdbListWatchedThresholdPercent: Flow<Int> = profileManager.activeProfileId.flatMapLatest { pid ->
+        factory.get(pid, FEATURE).data.map { prefs ->
+            coerceSimklWatchedThresholdPercent(
+                prefs[mdbListWatchedThresholdPercentKey] ?: DEFAULT_MDBLIST_WATCHED_THRESHOLD_PERCENT
+            )
+        }
+    }
+
+    suspend fun setMdbListWatchedThresholdPercent(percent: Int) {
+        store().edit { prefs ->
+            prefs[mdbListWatchedThresholdPercentKey] = coerceSimklWatchedThresholdPercent(percent)
         }
     }
 
