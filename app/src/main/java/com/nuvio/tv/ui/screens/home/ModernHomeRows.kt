@@ -1032,6 +1032,8 @@ internal fun ModernRowSection(
                                 }
                             }
                             val placeholderFocusBlock = isPlaceholder && index > 0
+                            // MugiVerse: big rank numbers beside the posters in the Top 10 row.
+                            com.nuvio.tv.fenrir.MugiTop10.Rank(rowKey = row.key, index = index) {
                             ModernCatalogRowItem(
                                 item = item,
                                 payload = payload,
@@ -1077,6 +1079,7 @@ internal fun ModernRowSection(
                                     Modifier
                                 }
                             )
+                            }
                         }
                     }
                 }
