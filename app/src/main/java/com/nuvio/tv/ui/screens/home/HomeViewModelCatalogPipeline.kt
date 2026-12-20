@@ -1070,8 +1070,8 @@ internal suspend fun HomeViewModel.updateCatalogRowsPipeline() {
         nextGridItems
     }
 
-    // MugiVerse: Top 10 TV Shows (TMDB weekly trending) as the first catalog row.
-    val mugiRows = com.nuvio.tv.fenrir.MugiTop10.withRow(displayRows) { scheduleUpdateCatalogRows() }
+    // MugiVerse: Top 10, For you and Rediscover before your add-on rows (MugiHomeRows.kt).
+    val mugiRows = mugiHomeRows(displayRows)
     _uiState.update { state ->
         state.copy(
             catalogRows = if (state.catalogRows == mugiRows) state.catalogRows else mugiRows,
