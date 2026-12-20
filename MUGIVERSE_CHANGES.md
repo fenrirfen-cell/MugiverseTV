@@ -1,0 +1,141 @@
+# MugiVerse TV: changes to Nuvio TV's own files
+
+Kept so upstream merges stay easy (work plan, "Before we start"). MugiVerse code lives in
+`com.nuvio.tv.fenrir`; Nuvio files are only touched through small hooks. Regenerate with:
+
+```
+git diff --name-status upstream/dev...HEAD -- . ":(exclude)app/src/main/java/com/nuvio/tv/fenrir"
+```
+
+Merge routine: after each stable Nuvio TV release (the build workflow checks daily).
+
+## Nuvio files changed (M) — as of the Nuvio 1.2.0-beta.9 merge
+
+- `app/build.gradle.kts`
+- `app/src/debug/res/values/strings.xml`
+- `app/src/full/java/com/nuvio/tv/core/plugin/cloudstream/ExternalExtensionLoader.kt`
+- `app/src/full/java/com/nuvio/tv/di/PluginModule.kt`
+- `app/src/full/java/com/nuvio/tv/updater/UpdateRepository.kt`
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/nuvio/tv/MainActivity.kt`
+- `app/src/main/java/com/nuvio/tv/NuvioApplication.kt`
+- `app/src/main/java/com/nuvio/tv/core/party/PartyRepository.kt`
+- `app/src/main/java/com/nuvio/tv/data/repository/StreamRepositoryImpl.kt`
+- `app/src/main/java/com/nuvio/tv/domain/model/AppTheme.kt`
+- `app/src/main/java/com/nuvio/tv/domain/model/ThemeAccess.kt`
+- `app/src/main/java/com/nuvio/tv/ui/components/BrandWordmark.kt`
+- `app/src/main/java/com/nuvio/tv/ui/components/CatalogRowSection.kt`
+- `app/src/main/java/com/nuvio/tv/ui/components/HeroCarousel.kt`
+- `app/src/main/java/com/nuvio/tv/ui/components/StartupSplashScreen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/navigation/NuvioNavHost.kt`
+- `app/src/main/java/com/nuvio/tv/ui/navigation/Screen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/detail/HeroSection.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/detail/MetaDetailsScreen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerRuntimeControllerSourceFallback.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerScreen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/PlayerViewModel.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/profile/ProfileSelectionViewModel.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/settings/PlaybackAutoPlaySettings.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/settings/ThemeSettingsScreen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/settings/ThemeSettingsViewModel.kt`
+- `app/src/main/java/com/nuvio/tv/ui/theme/Theme.kt`
+- `app/src/main/java/com/nuvio/tv/ui/theme/ThemeColors.kt`
+- `app/src/main/java/com/nuvio/tv/updater/VersionUtils.kt`
+- `app/src/main/res/mipmap-hdpi/ic_launcher.png`
+- `app/src/main/res/mipmap-hdpi/ic_launcher_arctic_blue.png`
+- `app/src/main/res/mipmap-hdpi/ic_launcher_copper.png`
+- `app/src/main/res/mipmap-hdpi/ic_launcher_emerald.png`
+- `app/src/main/res/mipmap-hdpi/ic_launcher_graphite.png`
+- `app/src/main/res/mipmap-hdpi/ic_launcher_rose_gold.png`
+- `app/src/main/res/mipmap-mdpi/ic_launcher.png`
+- `app/src/main/res/mipmap-mdpi/ic_launcher_arctic_blue.png`
+- `app/src/main/res/mipmap-mdpi/ic_launcher_copper.png`
+- `app/src/main/res/mipmap-mdpi/ic_launcher_emerald.png`
+- `app/src/main/res/mipmap-mdpi/ic_launcher_graphite.png`
+- `app/src/main/res/mipmap-mdpi/ic_launcher_rose_gold.png`
+- `app/src/main/res/mipmap-xhdpi/banner.png`
+- `app/src/main/res/mipmap-xhdpi/banner_arctic_blue.png`
+- `app/src/main/res/mipmap-xhdpi/banner_copper.png`
+- `app/src/main/res/mipmap-xhdpi/banner_emerald.png`
+- `app/src/main/res/mipmap-xhdpi/banner_graphite.png`
+- `app/src/main/res/mipmap-xhdpi/banner_rose_gold.png`
+- `app/src/main/res/mipmap-xhdpi/ic_launcher.png`
+- `app/src/main/res/mipmap-xhdpi/ic_launcher_arctic_blue.png`
+- `app/src/main/res/mipmap-xhdpi/ic_launcher_copper.png`
+- `app/src/main/res/mipmap-xhdpi/ic_launcher_emerald.png`
+- `app/src/main/res/mipmap-xhdpi/ic_launcher_graphite.png`
+- `app/src/main/res/mipmap-xhdpi/ic_launcher_rose_gold.png`
+- `app/src/main/res/mipmap-xxhdpi/ic_launcher.png`
+- `app/src/main/res/mipmap-xxhdpi/ic_launcher_arctic_blue.png`
+- `app/src/main/res/mipmap-xxhdpi/ic_launcher_copper.png`
+- `app/src/main/res/mipmap-xxhdpi/ic_launcher_emerald.png`
+- `app/src/main/res/mipmap-xxhdpi/ic_launcher_graphite.png`
+- `app/src/main/res/mipmap-xxhdpi/ic_launcher_rose_gold.png`
+- `app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
+- `app/src/main/res/mipmap-xxxhdpi/ic_launcher_arctic_blue.png`
+- `app/src/main/res/mipmap-xxxhdpi/ic_launcher_copper.png`
+- `app/src/main/res/mipmap-xxxhdpi/ic_launcher_emerald.png`
+- `app/src/main/res/mipmap-xxxhdpi/ic_launcher_graphite.png`
+- `app/src/main/res/mipmap-xxxhdpi/ic_launcher_rose_gold.png`
+- `app/src/main/res/values-ar/strings.xml`
+- `app/src/main/res/values-b+es+419/strings.xml`
+- `app/src/main/res/values-b+sr+Latn/strings.xml`
+- `app/src/main/res/values-bg/strings.xml`
+- `app/src/main/res/values-bn/strings.xml`
+- `app/src/main/res/values-bs/strings.xml`
+- `app/src/main/res/values-cs/strings.xml`
+- `app/src/main/res/values-da/strings.xml`
+- `app/src/main/res/values-de/strings.xml`
+- `app/src/main/res/values-el/strings.xml`
+- `app/src/main/res/values-es/strings.xml`
+- `app/src/main/res/values-fr/strings.xml`
+- `app/src/main/res/values-hi/strings.xml`
+- `app/src/main/res/values-hr/strings.xml`
+- `app/src/main/res/values-hu/strings.xml`
+- `app/src/main/res/values-in/strings.xml`
+- `app/src/main/res/values-it/strings.xml`
+- `app/src/main/res/values-iw/strings.xml`
+- `app/src/main/res/values-ja/strings.xml`
+- `app/src/main/res/values-lt/strings.xml`
+- `app/src/main/res/values-nl/strings.xml`
+- `app/src/main/res/values-no/strings.xml`
+- `app/src/main/res/values-pl/strings.xml`
+- `app/src/main/res/values-pt-rBR/strings.xml`
+- `app/src/main/res/values-pt-rPT/strings.xml`
+- `app/src/main/res/values-ro/strings.xml`
+- `app/src/main/res/values-ru/strings.xml`
+- `app/src/main/res/values-sk/strings.xml`
+- `app/src/main/res/values-sl/strings.xml`
+- `app/src/main/res/values-sq/strings.xml`
+- `app/src/main/res/values-sv/strings.xml`
+- `app/src/main/res/values-ta/strings.xml`
+- `app/src/main/res/values-tr/strings.xml`
+- `app/src/main/res/values-uk/strings.xml`
+- `app/src/main/res/values-vi/strings.xml`
+- `app/src/main/res/values-zh-rCN/strings.xml`
+- `app/src/main/res/values-zh-rTW/strings.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/playstore/java/com/nuvio/tv/di/PluginModule.kt`
+- `app/src/test/java/com/nuvio/tv/domain/model/ThemeAccessTest.kt`
+
+## Files MugiVerse added outside the fenrir package (A)
+
+- `.github/workflows/fenrir-tv-build.yml`
+- `app/src/full/java/com/nuvio/tv/core/plugin/cloudstream/FenrirCloudStreamBrowserImpl.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaCalendar.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaComponents.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaHttp.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaMeta.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaModels.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaPaging.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaRows.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaScreen.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaSections.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaTime.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniDramaViewModel.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AniListClient.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/AnimeRepository.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/anidrama/DramaRepository.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/detail/FenrirFoundIn.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirPlayerBackChoices.kt`
+- `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirSourceFallback.kt`
