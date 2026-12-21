@@ -146,7 +146,7 @@ jobs:
           cp "$OUT/app-full-arm64-v8a-debug.apk"   "${NAME}-arm64-v8a.apk"
           cp "$OUT/app-full-armeabi-v7a-debug.apk" "${NAME}-armeabi-v7a.apk"
           # Same APK under a fixed name, so one link (and one Downloader code) always gets the newest:
-          # https://github.com/fenrirfen-cell/NuvioTV/releases/latest/download/MugiVerseTV.apk
+          # https://github.com/fenrirfen-cell/MugiverseTV/releases/latest/download/MugiVerseTV.apk
           # FenrirTV.apk stays as a copy so older links and Downloader codes keep working.
           cp "$OUT/app-full-armeabi-v7a-debug.apk" "MugiVerseTV.apk"
           cp "$OUT/app-full-armeabi-v7a-debug.apk" "FenrirTV.apk"

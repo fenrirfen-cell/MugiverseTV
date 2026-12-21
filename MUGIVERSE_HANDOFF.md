@@ -17,7 +17,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 ## Repos and branches
 | What | Repo / branch |
 |---|---|
-| TV app (this repo) | `fenrirfen-cell/NuvioTV`, work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
+| TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
 | Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (beta r850 requested Dec 21) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices deployed Dec 21 (103 tests pass: `cd community-server && npm test`, no install needed) |

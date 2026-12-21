@@ -183,7 +183,7 @@ android {
 
         // In-app updater (GitHub Releases)
         buildConfigField("String", "GITHUB_OWNER", "\"fenrirfen-cell\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV\"")
+        buildConfigField("String", "GITHUB_REPO", "\"MugiverseTV\"") // MugiVerse: repo renamed Dec 21 (GitHub forwards the old name)
     }
 
     flavorDimensions += "distribution"
