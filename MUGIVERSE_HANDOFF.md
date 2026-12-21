@@ -32,7 +32,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r13**.
+- Latest TV test build: **r18** (extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone: done Dec 21 (beta r852, not yet tested by the owner).** Books without a backup list in Library tools,
@@ -45,12 +45,14 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      beta wait for the owner's OK. Only from a linked phone for now (QR import not built).
    - Full Watch Together party screens on TV: **built Dec 21 (mockup approved), not yet tested on a TV.** Chat is read-only on the TV
      (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
-   - AniList `isAdult` check for anime ids (kitsu/mal/anilist) on both phone and TV, so anime can sync.
+   - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
+     **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
    - Then: privacy controls + shared-screen mode; shared watchlists, recommendations, movie nights, profiles;
      phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
-4. Small leftovers: mic button in the player, Ani-Drama featured banner, align Kotlin/AGP/Ktor/Supabase with the phone.
+4. Small leftovers: mic button in the player, Ani-Drama featured banner, version alignment: Ktor 3.4.1, Supabase 3.4.1, kotlinx-serialization 1.10.0 now match the phone (Dec 21, r18).
+   AGP/Kotlin deliberately stay on Nuvio TV's versions (AGP 9 / Kotlin 2.4 would clash with every upstream merge).
 
 ## Gotchas
 - The PC (J:\MugiVerse\MugiVerseTV) has `build-mugiverse.bat` (Desktop launcher "Build MugiVerse TV.bat") for compile
