@@ -969,7 +969,10 @@ fun PlayerScreen(
                         }
                         KeyEvent.KEYCODE_DPAD_UP -> {
                                 if (!uiState.showControls) {
-                                    viewModel.onEvent(PlayerEvent.OnToggleControls)
+                                    // MugiVerse: in a Watch Together party, Up opens the party panel.
+                                    if (!com.nuvio.tv.fenrir.social.MugiParty.onPlayerUp()) {
+                                        viewModel.onEvent(PlayerEvent.OnToggleControls)
+                                    }
                                 } else {
                                     try {
                                         progressBarFocusRequester.requestFocus()
@@ -1606,13 +1609,11 @@ fun PlayerScreen(
             com.nuvio.tv.fenrir.MugiPlayerSourceChip(uiState.currentStreamAddonName ?: uiState.currentStreamName)
         }
 
-        // MugiVerse Watch Together: status pill and friends' reactions.
-        com.nuvio.tv.fenrir.social.MugiPartyStatusPill(
+        // MugiVerse Watch Together: status pill, friends' reactions, ready check and the party panel (Up).
+        com.nuvio.tv.fenrir.social.MugiPartyLayer(
             controlsVisible = playerControlsVisible,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(end = 28.dp, top = NuvioTheme.spacing.xl + 92.dp)
-                .zIndex(2.15f)
+            pillTop = NuvioTheme.spacing.xl + 92.dp,
+            modifier = Modifier.zIndex(2.15f)
         )
 
         // Controls overlay

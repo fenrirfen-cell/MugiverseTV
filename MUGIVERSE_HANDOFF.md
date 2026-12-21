@@ -39,11 +39,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    new-source offer banner in the Library (tsundoku ce23663), plus 848–850 backup work. Nothing left here
    unless the owner reports problems. Still: don't promote to everyone until the owner has tested Friends.
 2. **TV Phase 3**
-   - Send my extensions phone → TV: **built Dec 21, not compiled locally, not yet tested** (mockup approved: Design
+   - Send my extensions phone → TV: **built Dec 21; server deployed, phone beta requested (7th Dec 21); not yet tested** (mockup approved: Design
      artifact "MugiVerse TV: Send my extensions"). TV code on this branch; server change on phone repo branch
      `friends/extensions-to-tv` (104 tests pass), phone button on `feature/extensions-to-tv`. Server deploy and phone
      beta wait for the owner's OK. Only from a linked phone for now (QR import not built).
-   - Full Watch Together party overlay on TV (±60 s timing, Resync, reactions, start a party from the TV). Mockup first.
+   - Full Watch Together party screens on TV: **built Dec 21 (mockup approved), not yet tested on a TV.** Chat is read-only on the TV
+     (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
    - AniList `isAdult` check for anime ids (kitsu/mal/anilist) on both phone and TV, so anime can sync.
    - Then: privacy controls + shared-screen mode; shared watchlists, recommendations, movie nights, profiles;
      phone as remote and keyboard.

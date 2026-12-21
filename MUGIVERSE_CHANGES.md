@@ -206,3 +206,10 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   45 s while open and not on a Kids profile; review → add CloudStream repos via PluginManager with the phone's plugins
   on and the rest off in newly added repos; reading/Aniyomi repos stay on the phone). Hook: NuvioNavHost (beside the
   assistant host). Community copy: `DeviceInbox` + 3 calls in CommunityApi (same in the phone's `community/`).
+- Watch Together full party screens (Dec 21, mockup approved: Design "MugiVerse TV: Watch Together"):
+  `fenrir/social/MugiPartyUi.kt` — player layer (status pill, reactions with who sent them, ready-check card, party
+  panel: people, timing ±1/±5 s up to ±60 s, Resync/Rejoin, 8 reactions, latest party chat read-only, host page:
+  everyone controls, lock, ready check, next episode, make host/remove, end) and the title page "Watch together"
+  start sheet (when, invite up to 7 friends, mature party). Hooks: PlayerScreen (MugiPartyLayer replaces
+  MugiPartyStatusPill; Up with controls hidden opens the panel while in a party), HeroSection (button after Follow),
+  MugiWatchTogetherPlayer (host's first episode sets the party episode for parties started from a title page).

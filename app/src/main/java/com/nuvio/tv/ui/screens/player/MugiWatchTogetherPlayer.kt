@@ -114,6 +114,9 @@ internal fun PlayerRuntimeController.bindMugiWatchTogether() {
                     mugiLastPaused = !hasActivePlayIntent()
                     session.attachPlayer(adapter, checked)
                     MugiWatchTogether.attachedSession.value = session
+                    // A party started from a title page has no episode yet: the host's first episode sets it.
+                    val cs = currentSeason; val ce = currentEpisode
+                    if (session.view.value.isHost && session.view.value.state?.episode == null && cs != null && ce != null) session.setEpisode(cs, ce)
                 } else {
                     session.updateSource(checked)
                 }
