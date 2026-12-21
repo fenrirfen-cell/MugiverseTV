@@ -81,6 +81,7 @@ class FenrirCloudStreamBrowserImpl @Inject constructor(
                             provider.lang.uppercase().takeIf { it.isNotBlank() },
                         ).joinToString(" · "),
                         iconUrl = scraper.logo,
+                        kinds = runCatching { provider.supportedTypes.map { it.name }.toSet() }.getOrDefault(emptySet()),
                     )
                 }
         }.distinctBy { it.id }.sortedBy { it.name.lowercase() }
@@ -247,6 +248,7 @@ class FenrirCloudStreamBrowserImpl @Inject constructor(
                         provider.lang.uppercase().takeIf { it.isNotBlank() },
                     ).joinToString(" · "),
                     iconUrl = scraper.logo,
+                        kinds = runCatching { provider.supportedTypes.map { it.name }.toSet() }.getOrDefault(emptySet()),
                 )
             }
         }.distinctBy { it.id }.sortedBy { it.name.lowercase() }

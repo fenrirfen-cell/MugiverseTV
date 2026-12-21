@@ -298,6 +298,9 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     init {
+        // MugiVerse: "Play from" — this link list's title.
+        com.nuvio.tv.fenrir.MugiPlayFrom.init(context)
+        com.nuvio.tv.fenrir.MugiPlayFrom.currentTitle = contentId?.takeIf { it.isNotBlank() } ?: videoId.substringBefore(":")
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             // Links kept by earlier versions still hold their indexer's API key: take it out.
             runCatching {
@@ -1897,6 +1900,7 @@ class StreamScreenViewModel @Inject constructor(
      */
     fun getStreamForPlayback(stream: Stream, saveLastLink: Boolean = true): StreamPlaybackInfo {
         cancelStreamsLoad()
+        com.nuvio.tv.fenrir.MugiPlayFrom.remember(stream) // MugiVerse
         val playbackInfo = StreamPlaybackInfo(
             url = stream.getStreamUrl(),
             title = _uiState.value.title,

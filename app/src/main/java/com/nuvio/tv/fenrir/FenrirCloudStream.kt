@@ -11,6 +11,8 @@ data class FenrirHomeSource(
     val name: String,
     val subtitle: String,
     val iconUrl: String? = null,
+    /** MugiVerse: CloudStream content kinds (Movie, TvSeries, Anime, AsianDrama...), for source sections. */
+    val kinds: Set<String> = emptySet(),
 )
 
 /** One title from a CloudStream site. [key] is "Site|url". */

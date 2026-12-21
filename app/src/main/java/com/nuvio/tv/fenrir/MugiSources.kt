@@ -45,6 +45,12 @@ object MugiSources {
 
     data class Flags(val home: Boolean = true, val links: Boolean = true)
 
+    /** Sections of the source menu; guessed from what a source has, movable with the gear. */
+    enum class Section(private val en: String, private val es: String) {
+        CINEMA("Cinema", "Cine"), ANIME("Anime", "Anime"), ASIAN_DRAMA("Asian Drama", "Doramas");
+        fun label(spanish: Boolean) = if (spanish) es else en
+    }
+
     data class Status(
         val health: Health = Health.UNKNOWN,
         val millis: Long = 0,
@@ -65,6 +71,8 @@ object MugiSources {
         val updates: List<String> = emptyList(),
         val updating: Boolean = false,
         val backupAt: Long = 0,
+        /** Sections you moved sources to (others are guessed). */
+        val sections: Map<String, Section> = emptyMap(),
     )
 
     private val _state = MutableStateFlow(State())
@@ -101,7 +109,11 @@ object MugiSources {
                 )
             }
         }.getOrDefault(emptyMap())
-        _state.value = State(flags, pinned, status, p.getLong("lastCheck", 0), backupAt = backupFile(context).takeIf { it.exists() }?.lastModified() ?: 0)
+        val sections = runCatching {
+            val o = JSONObject(p.getString("sections", "{}")!!)
+            o.keys().asSequence().mapNotNull { k -> runCatching { k to Section.valueOf(o.getString(k)) }.getOrNull() }.toMap()
+        }.getOrDefault(emptyMap())
+        _state.value = State(flags, pinned, status, p.getLong("lastCheck", 0), backupAt = backupFile(context).takeIf { it.exists() }?.lastModified() ?: 0, sections = sections)
         loaded = true
     }
 
@@ -121,7 +133,8 @@ object MugiSources {
             }
         }
         prefs(ctx).edit().putString("flags", flags.toString()).putString("pinned", JSONArray(s.pinned).toString())
-            .putString("status", status.toString()).putLong("lastCheck", s.lastCheck).apply()
+            .putString("status", status.toString()).putLong("lastCheck", s.lastCheck)
+            .putString("sections", JSONObject(s.sections.mapValues { it.value.name }).toString()).apply()
     }
 
     fun flags(id: String): Flags = _state.value.flags[id] ?: Flags()
@@ -155,6 +168,28 @@ object MugiSources {
         val j = if (up) i - 1 else i + 1; if (j !in list.indices) return
         list[i] = list[j].also { list[j] = list[i] }
         _state.value = _state.value.copy(pinned = list); save()
+    }
+
+    fun sectionOf(src: FenrirHomeSource): Section = _state.value.sections[src.id] ?: guessSection(src)
+
+    fun setSection(id: String, section: Section) {
+        _state.value = _state.value.let { it.copy(sections = it.sections + (id to section)) }
+        save()
+    }
+
+    private fun guessSection(src: FenrirHomeSource): Section {
+        val k = src.kinds
+        val anime = k.count { it in setOf("Anime", "AnimeMovie", "OVA") }
+        val drama = if ("AsianDrama" in k) 1 else 0
+        val other = k.count { it in setOf("Movie", "TvSeries", "Cartoon", "Documentary") }
+        val n = src.name.lowercase()
+        return when {
+            anime > 0 && anime >= other -> Section.ANIME
+            drama > 0 && other <= 1 -> Section.ASIAN_DRAMA
+            k.isEmpty() && "anime" in n -> Section.ANIME
+            k.isEmpty() && listOf("drama", "kiss", "viki", "asian").any { it in n } -> Section.ASIAN_DRAMA
+            else -> Section.CINEMA
+        }
     }
 
     /** Home menu: sources with Home on, pinned first in your order, then by name. */

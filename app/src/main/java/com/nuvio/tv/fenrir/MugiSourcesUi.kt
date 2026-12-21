@@ -309,6 +309,18 @@ object MugiSourcesUi {
                         Pill(if (es) "Bajar" else "Move down") { MugiSources.movePinned(src.id, up = false) }
                     }
                 }
+                // Section of the source menu.
+                val section = MugiSources.sectionOf(src)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
+                ) {
+                    Text(if (es) "Sección" else "Section", fontSize = 14.sp, color = Color(0xFF9A9AA5))
+                    MugiSources.Section.entries.forEach { s ->
+                        Pill((if (s == section) "✓ " else "") + s.label(es), primary = s == section) { MugiSources.setSection(src.id, s) }
+                    }
+                }
                 Toggle(Icons.Default.Link, if (es) "Se usa para buscar enlaces" else "Used to find links", flags.links) {
                     MugiSources.setFlags(src.id, flags.copy(links = it))
                 }

@@ -183,7 +183,19 @@ fun FenrirSourcePickerDialog(
                         modifier = Modifier.padding(8.dp),
                     )
                 }
-                else -> items(sources, key = { it.id }) { source ->
+                // MugiVerse: sources in sections (Cinema / Anime / Asian Drama); move one with its gear.
+                else -> MugiSources.Section.entries.forEach { section ->
+                    val inSection = sources.filter { MugiSources.sectionOf(it) == section }
+                    if (inSection.isEmpty()) return@forEach
+                    item(key = "section_${section.name}") {
+                        Text(
+                            text = section.label(SpanishApp.enabled || FenrirSpanishMode.enabled.value).uppercase(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = NuvioTheme.colors.TextSecondary,
+                            modifier = Modifier.padding(start = 8.dp, top = 10.dp, bottom = 2.dp),
+                        )
+                    }
+                    items(inSection, key = { it.id }) { source ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SourceRow(
                             name = source.name,
@@ -197,6 +209,7 @@ fun FenrirSourcePickerDialog(
                         )
                         // MugiVerse: right on the remote → this source's settings.
                         if (tools != null) MugiSourcesUi.GearButton { mugiPanel = source }
+                    }
                     }
                 }
             }

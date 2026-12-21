@@ -152,3 +152,10 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - Hooks: AniDramaModels (`MoviesTv` region, `Tmdb.isMovie`), AniDramaMeta (movie target), AniDramaHttp (cache wrapper),
   DramaRepository (region maps), AniDramaViewModel (continue items, cache init), AniDramaScreen (search, Continue, tab),
   AniDramaCalendar (reminder bell beside rows).
+
+## Source sections + Play from (Phase 1)
+- New: `fenrir/MugiPlayFrom.kt` (per-title source, remembered on play; chip on the title page).
+- MugiSources: `Section` (Cinema/Anime/Asian Drama, guessed from plugin types, moved with the gear).
+- Hooks: FenrirHomeSource.kinds, FenrirCloudStreamBrowserImpl (kinds), FenrirSourceHomeUi (section headers),
+  MugiSourcesUi.Panel (section pills), StreamProviderGrouping (preferred source first),
+  StreamScreenViewModel (current title, remember on play), HeroSection (Play from button).

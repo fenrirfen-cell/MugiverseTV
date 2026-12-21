@@ -367,6 +367,9 @@ fun HeroContentSection(
                         // MugiVerse: Follow (Coming up row on Home).
                         com.nuvio.tv.fenrir.MugiFollow.Button(meta = meta, onFocused = onHeroActionFocused)
 
+                        // MugiVerse: "Play from ▾" — which CloudStream source this title plays from.
+                        com.nuvio.tv.fenrir.MugiPlayFrom.Button(meta = meta, onFocused = onHeroActionFocused)
+
                         // MugiVerse: "Previously…" recap and characters, up to where you are (TV shows).
                         com.nuvio.tv.fenrir.MugiStoryMemory.Button(meta = meta, onFocused = onHeroActionFocused)
 
