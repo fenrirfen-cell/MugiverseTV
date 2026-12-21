@@ -22,7 +22,9 @@ internal object AniDramaHttp {
     }
 }
 
-internal suspend fun httpGetText(url: String): String = withContext(Dispatchers.IO) {
+internal suspend fun httpGetText(url: String): String = MugiAniDramaCache.cached(url) { httpGetTextNetwork(url) }
+
+private suspend fun httpGetTextNetwork(url: String): String = withContext(Dispatchers.IO) {
     val request = Request.Builder().url(url).header("Accept", "application/json").get().build()
     AniDramaHttp.client.newCall(request).execute().use { response ->
         if (!response.isSuccessful) error("HTTP ${response.code} for $url")
@@ -30,7 +32,10 @@ internal suspend fun httpGetText(url: String): String = withContext(Dispatchers.
     }
 }
 
-internal suspend fun httpPostJson(url: String, body: String): String = withContext(Dispatchers.IO) {
+internal suspend fun httpPostJson(url: String, body: String): String =
+    MugiAniDramaCache.cached(url + "\n" + body) { httpPostJsonNetwork(url, body) }
+
+private suspend fun httpPostJsonNetwork(url: String, body: String): String = withContext(Dispatchers.IO) {
     val request = Request.Builder()
         .url(url)
         .header("Accept", "application/json")

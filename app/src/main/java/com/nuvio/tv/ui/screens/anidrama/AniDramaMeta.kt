@@ -13,7 +13,7 @@ internal data class AniDramaTarget(val type: String, val id: String)
  * anime stream add-ons expect); otherwise it uses IMDb or TMDB like any other show.
  */
 internal fun AniDramaItem.target(addons: List<Addon>): AniDramaTarget = when (val source = source) {
-    is AniDramaSource.Tmdb -> AniDramaTarget("series", "tmdb:${source.tmdbId}")
+    is AniDramaSource.Tmdb -> AniDramaTarget(if (source.isMovie) "movie" else "series", "tmdb:${source.tmdbId}")
     is AniDramaSource.AniList -> source.preferredTarget(addons.filter { it.enabled })
 }
 

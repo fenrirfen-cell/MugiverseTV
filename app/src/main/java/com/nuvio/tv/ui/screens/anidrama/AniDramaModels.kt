@@ -6,9 +6,11 @@ enum class AniDramaRegion(val label: String) {
     KDrama("K-Drama"),
     CDrama("C-Drama"),
     JDrama("J-Drama"),
+    /** MugiVerse: movie releases and TV episodes calendar. */
+    MoviesTv("Movies & TV"),
     ;
 
-    val isDrama: Boolean get() = this != Anime
+    val isDrama: Boolean get() = this != Anime && this != MoviesTv
 }
 
 /** Chips on the anime side (Otaku-style menus). */
@@ -60,7 +62,8 @@ sealed interface AniDramaSource {
         val tmdbId: Int? = null,
     ) : AniDramaSource
 
-    data class Tmdb(val tmdbId: Int) : AniDramaSource
+    /** MugiVerse: [isMovie] for the Movies & TV calendar (dramas are always shows). */
+    data class Tmdb(val tmdbId: Int, val isMovie: Boolean = false) : AniDramaSource
 }
 
 /** One poster in the Ani-drama tab. */

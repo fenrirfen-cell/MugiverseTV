@@ -45,6 +45,7 @@ internal object DramaRepository {
             AniDramaRegion.CDrama -> "CN"
             AniDramaRegion.JDrama -> "JP"
             AniDramaRegion.Anime -> "JP"
+            AniDramaRegion.MoviesTv -> "US"
         }
 
     private val AniDramaRegion.languageCode: String
@@ -53,6 +54,7 @@ internal object DramaRepository {
             AniDramaRegion.CDrama -> "zh"
             AniDramaRegion.JDrama -> "ja"
             AniDramaRegion.Anime -> "ja"
+            AniDramaRegion.MoviesTv -> "en"
         }
 
     /** Extra "genres" that TMDB only has as keywords (it has no Romance genre for TV). */

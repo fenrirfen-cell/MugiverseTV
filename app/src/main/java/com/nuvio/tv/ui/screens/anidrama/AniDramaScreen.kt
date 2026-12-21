@@ -54,6 +54,10 @@ fun AniDramaScreen(
 ) {
     val addons by viewModel.addons.collectAsStateWithLifecycle()
     val libraryIds by viewModel.libraryIds.collectAsStateWithLifecycle()
+    val continueItems by viewModel.continueItems.collectAsStateWithLifecycle() // MugiVerse
+    val mugiContext = androidx.compose.ui.platform.LocalContext.current
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { MugiReminders.showTodayNotice(mugiContext) }
     var regionIndex by rememberSaveable { mutableIntStateOf(0) }
     var animeChipIndex by rememberSaveable { mutableIntStateOf(0) }
     var dramaChipIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -67,7 +71,23 @@ fun AniDramaScreen(
 
     val openItem: (AniDramaItem) -> Unit = { item ->
         val target = item.target(addons)
+        MugiAniDramaOpened.remember(mugiContext, target.id) // MugiVerse: for the Continue row
         onOpenDetail(target.id, target.type)
+    }
+
+    if (searchOpen) {
+        MugiAniDramaSearchPanel(
+            mode = when (region) {
+                AniDramaRegion.Anime -> "anime"
+                AniDramaRegion.KDrama -> "kr"
+                AniDramaRegion.CDrama -> "cn"
+                AniDramaRegion.JDrama -> "jp"
+                AniDramaRegion.MoviesTv -> "all"
+            },
+            onOpen = openItem,
+            onClose = { searchOpen = false },
+        )
+        return
     }
 
     BackHandler(enabled = airingExpanded) { airingExpanded = false }
@@ -85,13 +105,20 @@ fun AniDramaScreen(
             .background(NuvioTheme.colors.Background)
             .padding(top = 20.dp),
     ) {
-        Text(
-            text = "Ani-drama",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = NuvioTheme.colors.TextPrimary,
-            modifier = Modifier.padding(horizontal = AniDramaEdge, vertical = 4.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(end = AniDramaEdge),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Ani-drama",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = NuvioTheme.colors.TextPrimary,
+                modifier = Modifier.weight(1f).padding(horizontal = AniDramaEdge, vertical = 4.dp),
+            )
+            MugiAniDramaSearchButton { searchOpen = true }
+        }
+        MugiAniDramaContinueRow(continueItems) { onOpenDetail(it.id, it.type) }
         AniDramaSegmented(
             options = AniDramaRegion.entries.map { it.label },
             selectedIndex = regionIndex,
@@ -104,7 +131,11 @@ fun AniDramaScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = AniDramaEdge - 4.dp),
         )
         Spacer(Modifier.height(10.dp))
-        val chipLabels = if (region == AniDramaRegion.Anime) AnimeChip.entries.map { it.label } else DramaChip.entries.map { it.label }
+        val chipLabels = when (region) {
+            AniDramaRegion.Anime -> AnimeChip.entries.map { it.label }
+            AniDramaRegion.MoviesTv -> emptyList() // one view: the calendar
+            else -> DramaChip.entries.map { it.label }
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = AniDramaEdge),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -138,7 +169,16 @@ fun AniDramaScreen(
         Spacer(Modifier.height(6.dp))
 
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            if (region == AniDramaRegion.Anime) {
+            if (region == AniDramaRegion.MoviesTv) {
+                AniDramaCalendarView(
+                    key = "mugi-cinema-calendar",
+                    loader = { start, days -> MugiCinemaCalendar.schedule(start, days) },
+                    filter = { true },
+                    showDubBadge = false,
+                    libraryIds = libraryIds,
+                    onItemClick = openItem,
+                )
+            } else if (region == AniDramaRegion.Anime) {
                 AnimeContent(animeChip, audio, airingExpanded, { airingExpanded = it }, openItem, extras)
             } else {
                 DramaContent(region, dramaChip, airingExpanded, { airingExpanded = it }, openItem, extras)

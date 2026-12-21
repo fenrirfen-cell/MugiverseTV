@@ -316,9 +316,14 @@ private fun CalendarRow(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(10.dp)
+    // MugiVerse: release reminder bell next to the row.
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(end = AniDramaEdge - 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = AniDramaEdge - 8.dp),
+        modifier = Modifier.weight(1f).padding(start = AniDramaEdge - 8.dp, end = 8.dp),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
@@ -376,5 +381,7 @@ private fun CalendarRow(
                 )
             }
         }
+    }
+    MugiReminderBell(entry)
     }
 }

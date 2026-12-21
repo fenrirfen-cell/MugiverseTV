@@ -146,3 +146,9 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirPlayerBackChoices.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirSourceFallback.kt`
 - `app/src/main/java/com/nuvio/tv/ui/screens/player/FenrirStallWatch.kt`
+
+## Ani-Drama update (Phase 1)
+- New: `ui/screens/anidrama/MugiAniDrama.kt` (cache, Movies & TV calendar, reminders, Continue row, search).
+- Hooks: AniDramaModels (`MoviesTv` region, `Tmdb.isMovie`), AniDramaMeta (movie target), AniDramaHttp (cache wrapper),
+  DramaRepository (region maps), AniDramaViewModel (continue items, cache init), AniDramaScreen (search, Continue, tab),
+  AniDramaCalendar (reminder bell beside rows).
