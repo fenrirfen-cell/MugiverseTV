@@ -47,6 +47,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
+   - **OWNER, Dec 21 evening: don't start the TV screens yet** (phone Friends fixes first; ask before starting them).
+   - **PHONE, 10th beta request (Dec 21, check that the run went green):** "Add all" was cancelled when its question box
+     closed; it now runs on Friends' own scope, reports what was added or failed, and messages draw above Friends
+     (`MugiFriendsAndroid.addExtensions`, `FriendsToast`, `FriendsWiring.apply`). Background notifications:
+     `MugiFriendsNews.kt`, WorkManager about every 15 min, counts only, no Firebase, no server change. Limit: a second message
+     in a chat that is already unread isn't announced (the server only counts unread chats). Instant alerts would need push.
    - **PHONE CHAT SCREEN: approved, built and pushed to `feature/atlas-4` Dec 21 (9th beta request, r856, run
      green).** `ChatParts.kt` (header, bubbles, press and hold, typing box), `RoomScreen.kt`, `ChatCache.kt` (memory-only copy of
      chats, friends and the newest 50 messages, so chats open and close at once), `ChatTime`. Back now steps inside Friends
