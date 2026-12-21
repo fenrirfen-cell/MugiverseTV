@@ -68,7 +68,10 @@ object MugiWatchTogether {
         catalogCache[id]?.let { return it }
         listOf("anilist:", "mal:", "kitsu:").firstOrNull { id.startsWith(it) }?.let { prefix ->
             val n = id.removePrefix(prefix).substringBefore(':').takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
-            return ((n?.let { "$prefix$it" }) to null).also { catalogCache[id] = it }
+                ?: return null to null
+            // Adult from AniList (anilist / mal) or Kitsu; null when they can't be reached (→ unverified, retried later).
+            val adult = runCatching { animeAdult(prefix.removeSuffix(":"), n) }.getOrNull()
+            return ("$prefix$n" to adult).also { if (adult != null) catalogCache[id] = it }
         }
         val movie = contentType == "movie"
         val result = runCatching {
@@ -92,6 +95,36 @@ object MugiWatchTogether {
         }.getOrDefault(null to null)
         if (result.first != null) catalogCache[id] = result
         return result
+    }
+
+    /** Same lookup as the phone's AnimeAdultCheck: AniList isAdult (anilist id or MAL id), Kitsu nsfw. */
+    private suspend fun animeAdult(source: String, n: String): Boolean? = withContext(Dispatchers.IO) {
+        when (source) {
+            "anilist", "mal" -> {
+                val query = if (source == "anilist") "query(\$id:Int){Media(id:\$id){isAdult}}"
+                else "query(\$id:Int){Media(idMal:\$id,type:ANIME){isAdult}}"
+                val body = JSONObject().put("query", query).put("variables", JSONObject().put("id", n.toInt())).toString()
+                val c = URL("https://graphql.anilist.co").openConnection() as HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 8000
+                c.requestMethod = "POST"; c.doOutput = true
+                c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("Accept", "application/json")
+                try {
+                    c.outputStream.use { it.write(body.toByteArray()) }
+                    val media = JSONObject(c.inputStream.bufferedReader().readText()).optJSONObject("data")?.optJSONObject("Media")
+                    if (media == null || !media.has("isAdult") || media.isNull("isAdult")) null else media.getBoolean("isAdult")
+                } finally { c.disconnect() }
+            }
+            "kitsu" -> {
+                val c = URL("https://kitsu.io/api/edge/anime/$n").openConnection() as HttpURLConnection
+                c.connectTimeout = 8000; c.readTimeout = 8000
+                c.setRequestProperty("Accept", "application/vnd.api+json")
+                try {
+                    val attrs = JSONObject(c.inputStream.bufferedReader().readText()).optJSONObject("data")?.optJSONObject("attributes")
+                    if (attrs == null || !attrs.has("nsfw") || attrs.isNull("nsfw")) null else attrs.getBoolean("nsfw")
+                } finally { c.disconnect() }
+            }
+            else -> null
+        }
     }
 
     private suspend fun tmdb(path: String, extra: String = ""): JSONObject = withContext(Dispatchers.IO) {
