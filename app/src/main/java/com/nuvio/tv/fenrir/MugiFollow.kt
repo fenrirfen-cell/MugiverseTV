@@ -117,10 +117,13 @@ object MugiFollow {
     /** The Coming up row for Home, or null when nothing you follow has a date. Refreshes in the background. */
     fun row(context: Context, profileId: Int, onLoaded: () -> Unit): CatalogRow? {
         val follows = followed(context, profileId)
-        if (follows.isEmpty()) return null
+        // MugiVerse: release reminders set in Ani-Drama also show here.
+        val reminders = runCatching { com.nuvio.tv.ui.screens.anidrama.MugiReminders.comingUp(context) }.getOrDefault(emptyList())
+        if (follows.isEmpty() && reminders.isEmpty()) return null
         val cached = comingUp[profileId]
-        if (cached == null || System.currentTimeMillis() - cached.first > MAX_AGE_MS) refresh(profileId, follows, onLoaded)
-        val items = cached?.second.orEmpty()
+        if (follows.isNotEmpty() && (cached == null || System.currentTimeMillis() - cached.first > MAX_AGE_MS)) refresh(profileId, follows, onLoaded)
+        val followedItems = cached?.second.orEmpty()
+        val items = followedItems + reminders.filter { r -> followedItems.none { it.id == r.id } }
         if (items.isEmpty()) return null
         return CatalogRow(
             addonId = MugiTop10.ADDON_ID,

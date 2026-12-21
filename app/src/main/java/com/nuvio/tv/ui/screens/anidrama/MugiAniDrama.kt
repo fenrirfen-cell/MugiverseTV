@@ -202,7 +202,11 @@ internal object MugiCinemaCalendar {
  */
 internal object MugiReminders {
     private const val PREFS = "mugiverse_reminders"
-    data class Reminder(val key: String, val title: String, val dateIso: String, val label: String)
+    data class Reminder(
+        val key: String, val title: String, val dateIso: String, val label: String,
+        /** Title page to open (empty on reminders saved before this). */
+        val id: String = "", val type: String = "series", val poster: String? = null,
+    )
 
     val state = MutableStateFlow<Map<String, Reminder>>(emptyMap())
     @Volatile private var loaded = false
@@ -217,7 +221,8 @@ internal object MugiReminders {
         state.value = runCatching {
             val a = JSONArray(prefs(c).getString("list", "[]"))
             (0 until a.length()).map { a.getJSONObject(it) }.map {
-                Reminder(it.getString("key"), it.getString("title"), it.getString("date"), it.optString("label"))
+                Reminder(it.getString("key"), it.getString("title"), it.getString("date"), it.optString("label"),
+                    it.optString("id"), it.optString("type", "series"), it.optString("poster").takeIf { p -> p.isNotBlank() })
             }.filter { it.dateIso >= AniDramaTime.addDays(today, -1) } // old ones drop off
                 .associateBy { it.key }
         }.getOrDefault(emptyMap())
@@ -225,7 +230,10 @@ internal object MugiReminders {
 
     private fun save(c: Context) {
         val a = JSONArray()
-        state.value.values.forEach { a.put(JSONObject().put("key", it.key).put("title", it.title).put("date", it.dateIso).put("label", it.label)) }
+        state.value.values.forEach {
+            a.put(JSONObject().put("key", it.key).put("title", it.title).put("date", it.dateIso).put("label", it.label)
+                .put("id", it.id).put("type", it.type).put("poster", it.poster ?: ""))
+        }
         prefs(c).edit().putString("list", a.toString()).apply()
     }
 
@@ -235,8 +243,38 @@ internal object MugiReminders {
         load(c)
         val k = id(e)
         state.value = if (k in state.value) state.value - k
-        else state.value + (k to Reminder(k, e.item.title, e.dateIso, e.episodeLabel))
+        else {
+            val target = e.item.target(emptyList())
+            state.value + (k to Reminder(k, e.item.title, e.dateIso, e.episodeLabel, target.id, target.type, e.item.poster))
+        }
         save(c)
+    }
+
+    /** Reminders from today on, for the Home "Coming up" row (soonest first). */
+    fun comingUp(c: Context): List<com.nuvio.tv.domain.model.MetaPreview> {
+        load(c)
+        val today = AniDramaTime.todayIso()
+        val es = com.nuvio.tv.fenrir.SpanishApp.enabled || com.nuvio.tv.fenrir.FenrirSpanishMode.enabled.value
+        return state.value.values.filter { it.id.isNotBlank() && it.dateIso >= today }
+            .sortedBy { it.dateIso }.distinctBy { it.id }
+            .map { r ->
+                val whenText = if (r.dateIso == today) (if (es) "Hoy" else "Today") else AniDramaTime.shortDayLabel(r.dateIso)
+                com.nuvio.tv.domain.model.MetaPreview(
+                    id = r.id,
+                    type = com.nuvio.tv.domain.model.ContentType.fromString(r.type),
+                    rawType = r.type,
+                    name = r.title,
+                    poster = r.poster,
+                    posterShape = com.nuvio.tv.domain.model.PosterShape.POSTER,
+                    background = null,
+                    logo = null,
+                    description = null,
+                    releaseInfo = "🔔 " + listOf(r.label, whenText).filter { it.isNotBlank() }.joinToString(" · "),
+                    imdbRating = null,
+                    genres = emptyList(),
+                    rawPosterUrl = r.poster,
+                )
+            }
     }
 
     /** Once a day, the reminders for today, as one line ("New today: X, Y"). */
