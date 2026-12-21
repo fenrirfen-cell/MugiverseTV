@@ -309,10 +309,10 @@ internal fun MugiReminderBell(entry: AniDramaScheduleEntry) {
         onClick = { MugiReminders.toggle(context, entry) },
         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (on) Color(0xFFFF4D57) else Color.White.copy(alpha = 0.10f),
+            containerColor = if (on) com.nuvio.tv.fenrir.MugiDesign.AccentFill else Color.White.copy(alpha = 0.10f),
             focusedContainerColor = Color.White,
             contentColor = Color.White,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
     ) {
@@ -379,7 +379,7 @@ internal fun MugiAniDramaContinueRow(items: List<MugiAniDramaContinueItem>, onOp
                         onClick = { onOpen(item) },
                         modifier = Modifier.fillMaxWidth().height(124.dp),
                         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(10.dp)),
-                        colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xFF1C1D26), focusedContainerColor = Color(0xFF1C1D26)),
+                        colors = ClickableSurfaceDefaults.colors(containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface, focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.Surface),
                         border = ClickableSurfaceDefaults.border(
                             focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = RoundedCornerShape(10.dp)),
                         ),
@@ -394,10 +394,10 @@ internal fun MugiAniDramaContinueRow(items: List<MugiAniDramaContinueItem>, onOp
                     }
                     item.progress?.let { p ->
                         Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF2A2A33))) {
-                            Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).height(3.dp).background(Color(0xFFFF4D57)))
+                            Box(Modifier.fillMaxWidth(p.coerceIn(0f, 1f)).height(3.dp).background(com.nuvio.tv.fenrir.MugiDesign.AccentFill))
                         }
                     }
-                    Text(item.label, fontSize = 11.sp, color = Color(0xFF9A9AA5), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                    Text(item.label, fontSize = 11.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -473,8 +473,8 @@ internal fun MugiAniDramaSearchButton(onClick: () -> Unit) {
         onClick = onClick,
         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.White.copy(alpha = 0.10f), focusedContainerColor = Color.White,
-            contentColor = Color.White, focusedContentColor = Color(0xFF0B0B0F),
+            containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface.copy(alpha = 0.85f), focusedContainerColor = Color.White,
+            contentColor = Color.White, focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
     ) {
@@ -503,12 +503,12 @@ internal fun MugiAniDramaSearchPanel(mode: String, onOpen: (AniDramaItem) -> Uni
         results = MugiAniDramaSearch.search(query, mode)
     }
     androidx.activity.compose.BackHandler { onClose() }
-    Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)).padding(horizontal = AniDramaEdge, vertical = 20.dp)) {
+    Column(Modifier.fillMaxSize().background(com.nuvio.tv.fenrir.MugiDesign.Background).padding(horizontal = AniDramaEdge, vertical = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFFFF4D57), modifier = Modifier.size(26.dp))
+            Icon(Icons.Default.Search, contentDescription = null, tint = com.nuvio.tv.fenrir.MugiDesign.Accent, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(12.dp))
             Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1C1D26)).padding(horizontal = 16.dp, vertical = 12.dp)
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(com.nuvio.tv.fenrir.MugiDesign.Surface).padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 if (query.isEmpty()) {
                     Text(
@@ -517,7 +517,7 @@ internal fun MugiAniDramaSearchPanel(mode: String, onOpen: (AniDramaItem) -> Uni
                             "kr", "cn", "jp" -> if (es) "Buscar doramas" else "Search dramas"
                             else -> if (es) "Buscar películas y series" else "Search movies and TV"
                         },
-                        fontSize = 18.sp, color = Color(0xFF6F6F7A),
+                        fontSize = 18.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted,
                     )
                 }
                 BasicTextField(
@@ -525,7 +525,7 @@ internal fun MugiAniDramaSearchPanel(mode: String, onOpen: (AniDramaItem) -> Uni
                     onValueChange = { query = it },
                     singleLine = true,
                     textStyle = TextStyle(color = Color.White, fontSize = 18.sp),
-                    cursorBrush = SolidColor(Color(0xFFFF4D57)),
+                    cursorBrush = SolidColor(com.nuvio.tv.fenrir.MugiDesign.AccentFill),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { }),
                     modifier = Modifier.fillMaxWidth().focusRequester(field),
@@ -536,7 +536,7 @@ internal fun MugiAniDramaSearchPanel(mode: String, onOpen: (AniDramaItem) -> Uni
         when (val list = results) {
             null -> Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
             else -> if (list.isEmpty() && query.trim().length >= 2) {
-                Text(if (es) "Sin resultados." else "No results.", fontSize = 15.sp, color = Color(0xFF9A9AA5))
+                Text(if (es) "Sin resultados." else "No results.", fontSize = 15.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted)
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(130.dp),
@@ -550,7 +550,7 @@ internal fun MugiAniDramaSearchPanel(mode: String, onOpen: (AniDramaItem) -> Uni
                                 onClick = { onOpen(item) },
                                 modifier = Modifier.fillMaxWidth().height(190.dp),
                                 shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(10.dp)),
-                                colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xFF1C1D26), focusedContainerColor = Color(0xFF1C1D26)),
+                                colors = ClickableSurfaceDefaults.colors(containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface, focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.Surface),
                                 border = ClickableSurfaceDefaults.border(
                                     focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = RoundedCornerShape(10.dp)),
                                 ),
@@ -559,7 +559,7 @@ internal fun MugiAniDramaSearchPanel(mode: String, onOpen: (AniDramaItem) -> Uni
                                 item.poster?.let { AsyncImage(model = it, contentDescription = item.title, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                             }
                             Text(item.title, fontSize = 12.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                            item.year?.let { Text(it, fontSize = 11.sp, color = Color(0xFF9A9AA5)) }
+                            item.year?.let { Text(it, fontSize = 11.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted) }
                         }
                     }
                 }

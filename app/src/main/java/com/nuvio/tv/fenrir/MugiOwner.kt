@@ -157,7 +157,7 @@ object MugiOwner {
         if (open) { content(); return }
         val es = spanish()
         val canUnlock = hasPin()
-        Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(com.nuvio.tv.fenrir.MugiDesign.Background), contentAlignment = Alignment.Center) {
             if (canUnlock) {
                 PinPad(
                     title = (if (es) "Solo el dueño: " else "Owner only: ") + if (es) area.es else area.en,
@@ -167,11 +167,11 @@ object MugiOwner {
                 )
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFFFF4D57), modifier = Modifier.size(48.dp))
+                    Icon(Icons.Default.Lock, contentDescription = null, tint = com.nuvio.tv.fenrir.MugiDesign.Accent, modifier = Modifier.size(48.dp))
                     Spacer(Modifier.height(12.dp))
                     Text(if (es) "Pídele al dueño que abra esto." else "Ask the owner to open this.", fontSize = 22.sp, color = Color.White)
                     Text(if (es) "Los perfiles de niños no pueden cambiar add-ons, plugins ni fuentes."
-                        else "Kids profiles can't change add-ons, plugins or sources.", fontSize = 14.sp, color = Color(0xFF9A9AA5))
+                        else "Kids profiles can't change add-ons, plugins or sources.", fontSize = 14.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted)
                 }
             }
         }
@@ -210,10 +210,10 @@ object MugiOwner {
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         androidx.activity.compose.BackHandler { onCancel() }
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(16.dp)) {
-            Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = Color(0xFFFFC857), modifier = Modifier.size(36.dp))
+            Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = com.nuvio.tv.fenrir.MugiDesign.Gold, modifier = Modifier.size(36.dp))
             Spacer(Modifier.height(8.dp))
             Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-            subtitle?.let { Text(it, fontSize = 13.sp, color = Color(0xFF9A9AA5)) }
+            subtitle?.let { Text(it, fontSize = 13.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted) }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 repeat(4) { i ->
@@ -224,7 +224,7 @@ object MugiOwner {
             }
             Text(
                 if (wrong) (if (es) "PIN incorrecto" else "Wrong PIN") else " ",
-                fontSize = 13.sp, color = Color(0xFFFF4D57), modifier = Modifier.padding(top = 8.dp),
+                fontSize = 13.sp, color = com.nuvio.tv.fenrir.MugiDesign.Danger, modifier = Modifier.padding(top = 8.dp),
             )
             Spacer(Modifier.height(8.dp))
             val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫")
@@ -247,7 +247,7 @@ object MugiOwner {
                             shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(12.dp)),
                             colors = ClickableSurfaceDefaults.colors(
                                 containerColor = Color.White.copy(alpha = 0.08f), focusedContainerColor = Color.White,
-                                contentColor = Color.White, focusedContentColor = Color(0xFF0B0B0F),
+                                contentColor = Color.White, focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
                             ),
                             border = ClickableSurfaceDefaults.border(
                                 focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = RoundedCornerShape(12.dp)),
@@ -269,6 +269,6 @@ object MugiOwner {
     @Composable
     fun Crown(profileId: Int, modifier: Modifier = Modifier) {
         if (profileId != OWNER_ID) return
-        Icon(Icons.Default.WorkspacePremium, contentDescription = "Owner", tint = Color(0xFFFFC857), modifier = modifier.size(18.dp))
+        Icon(Icons.Default.WorkspacePremium, contentDescription = "Owner", tint = com.nuvio.tv.fenrir.MugiDesign.Gold, modifier = modifier.size(18.dp))
     }
 }

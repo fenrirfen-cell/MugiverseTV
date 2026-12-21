@@ -500,6 +500,7 @@ fun ClassicHomeContent(
         modifier = Modifier
             .fillMaxSize()
             .background(backgroundColor)
+            .then(with(com.nuvio.tv.fenrir.MugiDesign) { Modifier.mugiAmethystPage() }) // MugiVerse
     ) {
     if (heroVisible) {
         ClassicImmersiveHeroBackdrop(

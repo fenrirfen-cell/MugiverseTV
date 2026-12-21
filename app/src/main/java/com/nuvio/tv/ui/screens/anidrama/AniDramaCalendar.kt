@@ -277,7 +277,7 @@ private fun DayCell(
             containerColor = if (selected) accent else Color.Transparent,
             focusedContainerColor = if (selected) accent else Color.White,
             contentColor = if (selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary,
-            focusedContentColor = if (selected) NuvioTheme.colors.OnSecondary else Color(0xFF0B0B0F),
+            focusedContentColor = if (selected) NuvioTheme.colors.OnSecondary else com.nuvio.tv.fenrir.MugiDesign.Background,
         ),
         border = ClickableSurfaceDefaults.border(
             border = if (today && !selected) Border(border = androidx.compose.foundation.BorderStroke(1.dp, accent), shape = shape) else Border.None,
@@ -327,7 +327,7 @@ private fun CalendarRow(
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = Color(0xFF1C1D26),
+            focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.Surface,
             contentColor = NuvioTheme.colors.TextPrimary,
             focusedContentColor = NuvioTheme.colors.TextPrimary,
         ),
@@ -345,7 +345,7 @@ private fun CalendarRow(
                     .width(48.dp)
                     .height(68.dp)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFF2A2B34)),
+                    .background(com.nuvio.tv.fenrir.MugiDesign.SurfaceHigh),
             ) {
                 entry.item.poster?.let {
                     AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

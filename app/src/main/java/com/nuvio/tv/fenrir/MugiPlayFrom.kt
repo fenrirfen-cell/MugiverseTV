@@ -122,12 +122,13 @@ object MugiPlayFrom {
             modifier = Modifier.onFocusChanged { if (it.isFocused) onFocused() },
             shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = Color.White.copy(alpha = 0.10f),
+                containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface.copy(alpha = 0.85f),
                 focusedContainerColor = Color.White,
                 contentColor = Color.White,
-                focusedContentColor = Color(0xFF0B0B0F),
+                focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
             ),
             border = ClickableSurfaceDefaults.border(
+                border = Border(border = androidx.compose.foundation.BorderStroke(1.dp, com.nuvio.tv.fenrir.MugiDesign.Rim), shape = CircleShape),
                 focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = CircleShape),
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
@@ -182,7 +183,7 @@ object MugiPlayFrom {
             shape = ClickableSurfaceDefaults.shape(shape = shape),
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = if (selected) Color.White.copy(alpha = 0.12f) else Color.Transparent,
-                focusedContainerColor = Color(0xFF2A2B34),
+                focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.SurfaceHigh,
                 contentColor = Color.White, focusedContentColor = Color.White,
             ),
             border = ClickableSurfaceDefaults.border(focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = shape)),
@@ -190,9 +191,9 @@ object MugiPlayFrom {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(name, fontSize = 15.sp)
-                    sub?.let { Text(it, fontSize = 12.sp, color = Color(0xFF9A9AA5)) }
+                    sub?.let { Text(it, fontSize = 12.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted) }
                 }
-                if (selected) { Spacer(Modifier.width(8.dp)); Text("✓", fontSize = 16.sp, color = Color(0xFFFF4D57)) }
+                if (selected) { Spacer(Modifier.width(8.dp)); Text("✓", fontSize = 16.sp, color = com.nuvio.tv.fenrir.MugiDesign.Accent) }
             }
         }
     }

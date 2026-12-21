@@ -441,6 +441,11 @@ private fun PlaybackNavHost(
                         }
                     }
                 )
+                // MugiVerse: header alerts (new episodes of what you follow, today's reminders).
+                com.nuvio.tv.fenrir.MugiAlerts.Bell(
+                    profileId = com.nuvio.tv.fenrir.MugiOwner.activeProfile(),
+                    onOpen = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }
+                )
                 if (!fenrirAllSources.isNullOrEmpty()) {
                     com.nuvio.tv.fenrir.FenrirSourceButton(
                         sourceName = null,

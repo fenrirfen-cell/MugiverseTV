@@ -102,7 +102,7 @@ object MugiCaptainsLog {
         fun library(): LibraryRepository
     }
 
-    private val RING = listOf(Color(0xFFFF4D57), Color(0xFF7F77DD), Color(0xFF1D9E75), Color(0xFFEF9F27))
+    private val RING = listOf(com.nuvio.tv.fenrir.MugiDesign.AccentFill, Color(0xFF7F77DD), Color(0xFF1D9E75), Color(0xFFEF9F27))
     private val OTHER = Color(0xFF55555F)
 
     private data class Event(val id: String, val at: Long)
@@ -187,11 +187,11 @@ object MugiCaptainsLog {
 
     // ---- UI
 
-    private val Bg = Color(0xFF0B0B0F)
-    private val CardBg = Color(0xFF16161D)
-    private val CardLine = Color(0xFF23232C)
+    private val Bg = com.nuvio.tv.fenrir.MugiDesign.Background
+    private val CardBg = com.nuvio.tv.fenrir.MugiDesign.Background
+    private val CardLine = com.nuvio.tv.fenrir.MugiDesign.Surface
     private val Muted = Color(0xFFA7A7B2)
-    private val Accent = Color(0xFFFF4D57)
+    private val Accent = com.nuvio.tv.fenrir.MugiDesign.Accent
 
     @Composable
     fun Screen() {

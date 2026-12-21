@@ -185,10 +185,10 @@ fun MugiBrowseBar(selected: MugiBrowse, onSelect: (MugiBrowse) -> Unit, modifier
                 onClick = { onSelect(k) },
                 shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                 colors = ClickableSurfaceDefaults.colors(
-                    containerColor = if (on) Color(0xFFFF4D57) else Color.White.copy(alpha = 0.08f),
+                    containerColor = if (on) com.nuvio.tv.fenrir.MugiDesign.AccentFill else Color.White.copy(alpha = 0.08f),
                     focusedContainerColor = Color.White,
                     contentColor = Color.White,
-                    focusedContentColor = Color(0xFF0B0B0F),
+                    focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
                 ),
                 scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
             ) {
@@ -265,9 +265,9 @@ private fun GenreCard(g: MugiGenre, image: String?, selected: Boolean, onClick: 
         onClick = onClick,
         modifier = Modifier.width(230.dp).height(120.dp),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
-        colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xFF1C1D26), focusedContainerColor = Color(0xFF1C1D26)),
+        colors = ClickableSurfaceDefaults.colors(containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface, focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.Surface),
         border = ClickableSurfaceDefaults.border(
-            border = if (selected) Border(border = androidx.compose.foundation.BorderStroke(2.dp, Color(0xFFFF4D57)), shape = shape) else Border.None,
+            border = if (selected) Border(border = androidx.compose.foundation.BorderStroke(2.dp, com.nuvio.tv.fenrir.MugiDesign.Accent), shape = shape) else Border.None,
             focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = shape),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
@@ -276,7 +276,7 @@ private fun GenreCard(g: MugiGenre, image: String?, selected: Boolean, onClick: 
             image?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xEE0B0B0F), Color(0x660B0B0F), Color.Transparent))))
             Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
-                if (g.seasonTop) Text("★", fontSize = 14.sp, color = Color(0xFFFFC857))
+                if (g.seasonTop) Text("★", fontSize = 14.sp, color = com.nuvio.tv.fenrir.MugiDesign.Gold)
                 Text(g.name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -292,7 +292,7 @@ private fun Poster(item: AniDramaItem, onClick: () -> Unit) {
             onClick = onClick,
             modifier = Modifier.fillMaxWidth().height(205.dp),
             shape = ClickableSurfaceDefaults.shape(shape = shape),
-            colors = ClickableSurfaceDefaults.colors(containerColor = Color(0xFF1C1D26), focusedContainerColor = Color(0xFF1C1D26)),
+            colors = ClickableSurfaceDefaults.colors(containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface, focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.Surface),
             border = ClickableSurfaceDefaults.border(focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = shape)),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         ) {

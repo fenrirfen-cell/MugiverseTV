@@ -46,7 +46,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 private val TileShape = RoundedCornerShape(8.dp)
 
 /** Phone app's surfaceVariant at 60%: the resting chip / segmented background. */
-internal val AniDramaSoft = Color(0xFF2A2B34).copy(alpha = 0.6f)
+internal val AniDramaSoft = com.nuvio.tv.fenrir.MugiDesign.SurfaceHigh.copy(alpha = 0.6f)
 
 /** Poster width used by shelves and grids on the TV. */
 internal val AniDramaTileWidth: Dp = 140.dp
@@ -175,7 +175,7 @@ internal fun AniDramaChip(
             containerColor = if (selected) accent else AniDramaSoft,
             focusedContainerColor = if (selected) accent else Color.White,
             contentColor = if (selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextSecondary,
-            focusedContentColor = if (selected) NuvioTheme.colors.OnSecondary else Color(0xFF0B0B0F),
+            focusedContentColor = if (selected) NuvioTheme.colors.OnSecondary else com.nuvio.tv.fenrir.MugiDesign.Background,
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
@@ -226,7 +226,7 @@ internal fun AniDramaSegmented(
                     containerColor = if (selected) accent else Color.Transparent,
                     focusedContainerColor = if (selected) accent else Color.White,
                     contentColor = if (selected) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextSecondary,
-                    focusedContentColor = if (selected) NuvioTheme.colors.OnSecondary else Color(0xFF0B0B0F),
+                    focusedContentColor = if (selected) NuvioTheme.colors.OnSecondary else com.nuvio.tv.fenrir.MugiDesign.Background,
                 ),
                 border = ClickableSurfaceDefaults.border(
                     focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = CircleShape),
@@ -263,7 +263,7 @@ internal fun AniDramaTextButton(label: String, onClick: () -> Unit, modifier: Mo
             containerColor = Color.Transparent,
             focusedContainerColor = Color.White,
             contentColor = NuvioTheme.colors.Secondary,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
     ) {
@@ -288,7 +288,7 @@ internal fun AniDramaStepButton(left: Boolean, onClick: () -> Unit, description:
             containerColor = AniDramaSoft,
             focusedContainerColor = Color.White,
             contentColor = NuvioTheme.colors.TextPrimary,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
     ) {

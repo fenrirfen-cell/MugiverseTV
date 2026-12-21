@@ -740,7 +740,11 @@ fun ModernHomeContent(
         modifier = Modifier
             .fillMaxSize()
             .drawBehind {
-                if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) drawRect(rootBackgroundColor)
+                if (backgroundTrailerController?.isRenderingFor(HOME_HERO_TRAILER_OWNER) != true) {
+                    drawRect(rootBackgroundColor)
+                    // MugiVerse Amethyst page light.
+                    with(com.nuvio.tv.fenrir.MugiDesign) { drawAmethyst() }
+                }
             }
     ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }

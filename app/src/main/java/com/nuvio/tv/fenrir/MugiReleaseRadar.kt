@@ -142,10 +142,10 @@ object MugiReleaseRadar {
 
     // ---- UI
 
-    private val Bg = Color(0xFF0B0B0F)
-    private val CardBg = Color(0xFF16161D)
+    private val Bg = com.nuvio.tv.fenrir.MugiDesign.Background
+    private val CardBg = com.nuvio.tv.fenrir.MugiDesign.Background
     private val Muted = Color(0xFFA7A7B2)
-    private val Accent = Color(0xFFFF4D57)
+    private val Accent = com.nuvio.tv.fenrir.MugiDesign.Accent
 
     @Composable
     fun Screen(onOpen: (id: String, type: String) -> Unit) {
@@ -246,7 +246,7 @@ object MugiReleaseRadar {
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
         ) {
             Column {
-                Box(Modifier.fillMaxWidth().height(169.dp).background(Color(0xFF23232C))) {
+                Box(Modifier.fillMaxWidth().height(169.dp).background(com.nuvio.tv.fenrir.MugiDesign.Surface)) {
                     AsyncImage(
                         model = e.backdrop ?: e.poster,
                         contentDescription = e.title,
@@ -255,7 +255,7 @@ object MugiReleaseRadar {
                     )
                     Text(
                         if (SpanishApp.enabled || FenrirSpanishMode.enabled.value) "NUEVO" else "NEW",
-                        fontSize = 11.sp, color = Color.White,
+                        fontSize = 11.sp, color = com.nuvio.tv.fenrir.MugiDesign.Ink,
                         modifier = Modifier.padding(8.dp).clip(RoundedCornerShape(4.dp)).background(Accent)
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
@@ -289,7 +289,7 @@ object MugiReleaseRadar {
                     model = e.poster,
                     contentDescription = e.title,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(width = 48.dp, height = 72.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xFF23232C)),
+                    modifier = Modifier.size(width = 48.dp, height = 72.dp).clip(RoundedCornerShape(6.dp)).background(com.nuvio.tv.fenrir.MugiDesign.Surface),
                 )
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {

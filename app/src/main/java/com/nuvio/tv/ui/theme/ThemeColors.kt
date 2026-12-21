@@ -92,20 +92,27 @@ object ThemeColors {
     )
 
     /** Fenrir TV: near-black surfaces and coral red, like the Fenrir phone app. */
+    /** MugiVerse (Phase 2): the phone app's Amethyst look. */
     val Fenrir = ThemeColorPalette(
-        secondary = Color(0xFFFF4D57),
-        secondaryVariant = Color(0xFFE8434C),
-        focusRing = Color(0xFFFF6B73),
-        focusBackground = Color(0xFF3A1A1E),
-        background = Color(0xFF0B0B0F),
-        backgroundElevated = Color(0xFF16161C),
-        backgroundCard = Color(0xFF20212A),
-        surface = Color(0xFF1C1D26),
-        surfaceVariant = Color(0xFF2A2B34),
-        panel = Color(0xFF16161C),
-        field = Color(0xFF1C1D26),
-        menu = Color(0xFF1C1D26),
-        modal = Color(0xFF16161C)
+        secondary = Color(0xFFC9A7FF),
+        secondaryVariant = Color(0xFF9B6BFF),
+        onSecondary = Color(0xFF1A0A33),
+        onSecondaryVariant = Color(0xFFFFFFFF),
+        accentGradient = listOf(Color(0xFF9B6BFF), Color(0xFFDCAAFF)),
+        focusRing = Color(0xFFDCAAFF),
+        focusRingGradient = listOf(Color(0xFFC9A7FF), Color(0xFFDCAAFF)),
+        focusBackground = Color(0xFF2E2050),
+        background = Color(0xFF0F0A1A),
+        backgroundElevated = Color(0xFF1A1230),
+        backgroundCard = Color(0xFF221838),
+        surface = Color(0xFF1C1430),
+        surfaceVariant = Color(0xFF2A1E44),
+        panel = Color(0xFF1A1230),
+        overlay = Color(0xD90A0614),
+        field = Color(0xFF1C1430),
+        menu = Color(0xFF1C1430),
+        modal = Color(0xFF1A1230),
+        playerOverlay = Color(0xCC0A0614)
     )
 
     fun getColorPalette(

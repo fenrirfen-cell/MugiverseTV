@@ -53,12 +53,13 @@ object MugiSurpriseMe {
             modifier = modifier,
             shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = Color.Black.copy(alpha = 0.55f),
+                containerColor = MugiDesign.Surface.copy(alpha = 0.85f),
                 focusedContainerColor = Color.White,
                 contentColor = Color.White,
-                focusedContentColor = Color(0xFF0B0B0F),
+                focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
             ),
             border = ClickableSurfaceDefaults.border(
+                border = Border(border = androidx.compose.foundation.BorderStroke(1.dp, MugiDesign.Rim), shape = CircleShape),
                 focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = CircleShape),
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),

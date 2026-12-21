@@ -1592,6 +1592,20 @@ fun PlayerScreen(
             )
         }
 
+        // MugiVerse: which source is playing (under the clock while the controls show).
+        AnimatedVisibility(
+            visible = playerControlsVisible && !uiState.showSourcesPanel && !uiState.showEpisodesPanel,
+            enter = fadeIn(animationSpec = tween(150)),
+            exit = fadeOut(animationSpec = tween(150)),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 28.dp, top = NuvioTheme.spacing.xl + 48.dp)
+                .zIndex(2.15f)
+                .then(playerControlsDim)
+        ) {
+            com.nuvio.tv.fenrir.MugiPlayerSourceChip(uiState.currentStreamAddonName ?: uiState.currentStreamName)
+        }
+
         // Controls overlay
         AnimatedVisibility(
             visible = playerControlsVisible,

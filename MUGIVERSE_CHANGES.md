@@ -170,3 +170,9 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - Hooks: NuvioNavHost (AddonManager, Plugins, MugiSources gated), AboutScreen (updates owner-only),
   FenrirSourceHomeUi (gear/Manage guarded), MugiSources.forHomeMenu + ExternalExtensionRunner (adult-only sources hidden),
   ProfileSelectionScreen (crown), ProfileSettingsContent, NuvioApplication (init).
+
+## Phase 2: design system (Amethyst)
+- New: `fenrir/MugiDesign.kt` (colours, glass, rim, page light, player source chip), `fenrir/MugiAlerts.kt` (header bell).
+- Theme: ThemeColors.Fenrir is now the Amethyst palette (lavender accent, purple surfaces, lavender focus).
+- Hooks: ModernHomeContent / ClassicHomeContent (page light), NuvioNavHost (alerts bell), PlayerScreen (source chip).
+- MugiVerse components use MugiDesign tokens and glass buttons; Top 10 numerals are outlined lavender.

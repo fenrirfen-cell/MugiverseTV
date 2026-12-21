@@ -69,8 +69,8 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 import kotlinx.coroutines.launch
 
 private val Edge: Dp = 48.dp
-private val Red = Color(0xFFFF4D57)
-private val Soft = Color(0xFF2A2B34).copy(alpha = 0.6f)
+private val Red = com.nuvio.tv.fenrir.MugiDesign.Accent
+private val Soft = com.nuvio.tv.fenrir.MugiDesign.SurfaceHigh.copy(alpha = 0.6f)
 
 /** Player route for a link found on a CloudStream site, saved to Continue watching as "fenrircs:Site|url". */
 fun fenrirPlayRoute(
@@ -111,7 +111,7 @@ fun FenrirSourceButton(sourceName: String?, onClick: () -> Unit, modifier: Modif
             containerColor = Color.Black.copy(alpha = 0.55f),
             focusedContainerColor = Color.White,
             contentColor = Color.White,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = CircleShape),
@@ -251,7 +251,7 @@ private fun SourceRow(
             containerColor = if (selected) Red.copy(alpha = 0.18f) else Color.Transparent,
             focusedContainerColor = Color.White,
             contentColor = Color.White,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
     ) {
@@ -260,7 +260,7 @@ private fun SourceRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF2A2B34)),
+                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).background(com.nuvio.tv.fenrir.MugiDesign.SurfaceHigh),
                 contentAlignment = Alignment.Center,
             ) {
                 if (iconUrl != null) {
@@ -471,7 +471,7 @@ private fun PosterCard(
             onClick = onClick,
             modifier = Modifier.fillMaxWidth().aspectRatio(if (wide) 16f / 9f else 2f / 3f),
             shape = CardDefaults.shape(shape = shape),
-            colors = CardDefaults.colors(containerColor = Color(0xFF20212A), focusedContainerColor = Color(0xFF20212A)),
+            colors = CardDefaults.colors(containerColor = com.nuvio.tv.fenrir.MugiDesign.Surface, focusedContainerColor = com.nuvio.tv.fenrir.MugiDesign.Surface),
             border = CardDefaults.border(focusedBorder = Border(border = NuvioTheme.focusRing.border(3.dp), shape = shape)),
             scale = CardDefaults.scale(focusedScale = 1.06f),
         ) {
@@ -491,7 +491,7 @@ private fun PosterCard(
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
+                        color = com.nuvio.tv.fenrir.MugiDesign.Ink,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(5.dp)
@@ -532,7 +532,7 @@ private fun TextLink(label: String, onClick: () -> Unit) {
             containerColor = Color.Transparent,
             focusedContainerColor = Color.White,
             contentColor = Red,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
     ) {
@@ -555,8 +555,8 @@ private fun Pill(label: String, modifier: Modifier = Modifier, selected: Boolean
         colors = ClickableSurfaceDefaults.colors(
             containerColor = if (selected) Red else Soft,
             focusedContainerColor = Color.White,
-            contentColor = Color.White,
-            focusedContentColor = Color(0xFF0B0B0F),
+            contentColor = if (selected) com.nuvio.tv.fenrir.MugiDesign.Ink else Color.White,
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
     ) {
@@ -656,7 +656,7 @@ private fun TitleOverlay(
         Row(Modifier.fillMaxSize().padding(start = Edge, end = Edge, top = 32.dp, bottom = 24.dp)) {
             Column(Modifier.width(200.dp)) {
                 Box(
-                    Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF20212A)),
+                    Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)).background(com.nuvio.tv.fenrir.MugiDesign.Surface),
                 ) {
                     item.poster?.let {
                         AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -749,10 +749,10 @@ private fun ListRow(
         modifier = modifier.fillMaxWidth(),
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Red.copy(alpha = 0.2f) else Color(0xFF1C1D26),
+            containerColor = if (selected) Red.copy(alpha = 0.2f) else com.nuvio.tv.fenrir.MugiDesign.Surface,
             focusedContainerColor = Color.White,
             contentColor = if (selected) Red else Color.White,
-            focusedContentColor = Color(0xFF0B0B0F),
+            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
     ) {

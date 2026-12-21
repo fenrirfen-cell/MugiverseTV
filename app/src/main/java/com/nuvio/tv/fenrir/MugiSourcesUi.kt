@@ -59,10 +59,10 @@ import kotlinx.coroutines.launch
 
 /** MugiVerse source screens: the full Sources list, one source's panel, and pieces for the Home menu. */
 object MugiSourcesUi {
-    private val Bg = Color(0xFF0B0B0F)
-    private val CardBg = Color(0xFF16161D)
+    private val Bg = com.nuvio.tv.fenrir.MugiDesign.Background
+    private val CardBg = com.nuvio.tv.fenrir.MugiDesign.Background
     private val Muted = Color(0xFFA7A7B2)
-    private val Accent = Color(0xFFFF4D57)
+    private val Accent = com.nuvio.tv.fenrir.MugiDesign.Accent
 
     private fun spanish() = SpanishApp.enabled || FenrirSpanishMode.enabled.value
 
@@ -271,7 +271,7 @@ object MugiSourcesUi {
 
     @Composable
     private fun SourceIcon(src: FenrirHomeSource) {
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF2A2B34)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(com.nuvio.tv.fenrir.MugiDesign.SurfaceHigh), contentAlignment = Alignment.Center) {
             Text(src.name.take(2), fontSize = 13.sp, color = Color(0xFFB4B2A9))
             if (src.iconUrl != null) {
                 AsyncImage(model = src.iconUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -316,7 +316,7 @@ object MugiSourcesUi {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(start = 12.dp, top = 2.dp, bottom = 2.dp),
                 ) {
-                    Text(if (es) "Sección" else "Section", fontSize = 14.sp, color = Color(0xFF9A9AA5))
+                    Text(if (es) "Sección" else "Section", fontSize = 14.sp, color = com.nuvio.tv.fenrir.MugiDesign.Muted)
                     MugiSources.Section.entries.forEach { s ->
                         Pill((if (s == section) "✓ " else "") + s.label(es), primary = s == section) { MugiSources.setSection(src.id, s) }
                     }
@@ -387,6 +387,7 @@ object MugiSourcesUi {
                 focusedContentColor = if (primary) Bg else Color.White,
             ),
             border = ClickableSurfaceDefaults.border(
+                border = Border(border = androidx.compose.foundation.BorderStroke(1.dp, com.nuvio.tv.fenrir.MugiDesign.Rim), shape = CircleShape),
                 focusedBorder = Border(border = NuvioTheme.focusRing.border(2.dp), shape = CircleShape),
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),

@@ -84,11 +84,11 @@ internal fun MugiOwnerSettings() {
                         enabled = owner,
                         shape = ClickableSurfaceDefaults.shape(shape = CircleShape),
                         colors = ClickableSurfaceDefaults.colors(
-                            containerColor = if (on) Color(0xFFFF4D57) else Color.White.copy(alpha = 0.08f),
+                            containerColor = if (on) com.nuvio.tv.fenrir.MugiDesign.AccentFill else Color.White.copy(alpha = 0.08f),
                             focusedContainerColor = Color.White,
                             contentColor = Color.White,
-                            focusedContentColor = Color(0xFF0B0B0F),
-                            disabledContainerColor = if (on) Color(0x88FF4D57) else Color.White.copy(alpha = 0.05f),
+                            focusedContentColor = com.nuvio.tv.fenrir.MugiDesign.Ink,
+                            disabledContainerColor = if (on) com.nuvio.tv.fenrir.MugiDesign.AccentFill.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.05f),
                             disabledContentColor = Color.White.copy(alpha = 0.6f),
                         ),
                     ) {

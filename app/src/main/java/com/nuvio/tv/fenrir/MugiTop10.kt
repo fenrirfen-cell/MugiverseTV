@@ -139,9 +139,9 @@ object MugiTop10 {
                     fontSize = 96.sp,
                     lineHeight = 96.sp,
                     fontWeight = FontWeight.Black,
-                    color = Color(0xFF0B0B0F),
-                    // Outline look (like the phone): light shadows on all sides of a dark number.
-                    shadow = Shadow(color = Color(0xFF8A8A95), blurRadius = 2f),
+                    color = com.nuvio.tv.fenrir.MugiDesign.Accent.copy(alpha = 0.6f),
+                    // Amethyst: an outlined lavender number.
+                    drawStyle = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f),
                 ),
                 modifier = Modifier
                     .padding(end = 2.dp)
