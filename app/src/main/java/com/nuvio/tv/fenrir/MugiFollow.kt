@@ -183,7 +183,7 @@ object MugiFollow {
         val days = ChronoUnit.DAYS.between(today, date)
         val isNew = days <= 0
         if (isNew && -days > NEW_DAYS) return null // old content is never called new
-        val locale = if (spanish) Locale("es") else Locale.getDefault()
+        val locale = if (spanish) Locale.forLanguageTag("es") else Locale.getDefault()
         val whenText = when {
             days == 0L -> if (spanish) "Hoy" else "Today"
             isNew -> if (spanish) "Hace ${-days} días" else "Out ${-days} days ago"
