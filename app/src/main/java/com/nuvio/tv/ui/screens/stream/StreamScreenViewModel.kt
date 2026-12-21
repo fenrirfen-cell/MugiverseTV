@@ -157,6 +157,8 @@ class StreamScreenViewModel @Inject constructor(
     private val contentLanguage: String? = savedStateHandle.getOptionalString("contentLanguage")
     private val playbackProfileId: Int = savedStateHandle.get<String>("profileId")?.toIntOrNull()
         ?: profileManager.activeProfileId.value
+    /** MugiVerse: voice assistant's request for this link list (best match starts on its own). */
+    private val mugiAssist = com.nuvio.tv.fenrir.assistant.MugiAssistant.consumeRequest(savedStateHandle.get<String>("videoId"))
     private val manualSelection: Boolean = savedStateHandle.get<String>("manualSelection")
         ?.toBooleanStrictOrNull()
         ?: false
@@ -471,6 +473,10 @@ class StreamScreenViewModel @Inject constructor(
                 autoPlayHandledForSession = true
             }
 
+            if (mugiAssist != null && !manualSelection) {
+                directAutoPlayFlowEnabledForSession = true
+                autoPlayHandledForSession = false
+            }
             val directFlowActive = directAutoPlayFlowEnabledForSession
             var resolvedAutoPlayTarget = false
 
@@ -708,10 +714,11 @@ class StreamScreenViewModel @Inject constructor(
                     null
                 } else {
                     StreamAutoPlaySelector.selectAutoPlayStream(
-                        streams = allStreams,
-                        mode = playerSettings.streamAutoPlayMode,
+                        // MugiVerse: the assistant's ranking, best match first.
+                        streams = mugiAssist?.let { com.nuvio.tv.fenrir.assistant.MugiAssistant.rank(allStreams, it) } ?: allStreams,
+                        mode = if (mugiAssist != null) StreamAutoPlayMode.FIRST_STREAM else playerSettings.streamAutoPlayMode,
                         regexPattern = playerSettings.streamAutoPlayRegex,
-                        source = playerSettings.streamAutoPlaySource,
+                        source = if (mugiAssist != null) com.nuvio.tv.data.local.StreamAutoPlaySource.ALL_SOURCES else playerSettings.streamAutoPlaySource,
                         installedAddonNames = installedAddonOrder.toSet(),
                         selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
                         selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,

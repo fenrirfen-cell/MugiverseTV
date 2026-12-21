@@ -1564,6 +1564,11 @@ open class MainActivity : ComponentActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (ambientIdleController.consumeKeyEvent(event)) return true
+        // MugiVerse: the remote's search / voice key opens the voice assistant (when the TV passes it to apps).
+        if (event.keyCode == KeyEvent.KEYCODE_SEARCH || event.keyCode == KeyEvent.KEYCODE_VOICE_ASSIST) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) com.nuvio.tv.fenrir.assistant.MugiAssistant.requestOpen()
+            return true
+        }
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
             if (longPressBackHeld.value) {
                 if (event.action == KeyEvent.ACTION_UP) longPressBackHeld.value = false

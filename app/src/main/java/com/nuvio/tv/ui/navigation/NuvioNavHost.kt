@@ -96,6 +96,8 @@ fun NuvioNavHost(
                     BackgroundTrailerLayer(controller = controller)
                 }
                 PlaybackNavHost(navController, startDestination, hideBuiltInHeaders, discoverIsRoot)
+                // MugiVerse voice assistant (mic button / remote search key).
+                com.nuvio.tv.fenrir.assistant.MugiAssistantHost(onNavigate = { route -> navController.navigate(route) })
             }
         }
     }
@@ -442,6 +444,7 @@ private fun PlaybackNavHost(
                     }
                 )
                 // MugiVerse: header alerts (new episodes of what you follow, today's reminders).
+                com.nuvio.tv.fenrir.assistant.MugiAssistantMicButton() // MugiVerse: voice assistant
                 com.nuvio.tv.fenrir.MugiAlerts.Bell(
                     profileId = com.nuvio.tv.fenrir.MugiOwner.activeProfile(),
                     onOpen = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }

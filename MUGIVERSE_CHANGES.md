@@ -178,3 +178,10 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - MugiVerse components use MugiDesign tokens and glass buttons; Top 10 numerals are outlined lavender.
 - Restyle: page light on Discover, Library, Ani-Drama, Settings; glass side menu (ModernSidebarBlurPanel, collapsed pill
   in MainActivity); player controls on a glass island with Amethyst-ink gradients (PlayerScreen.PlayerControlsOverlay).
+
+## Phase 2: voice assistant
+- New: `fenrir/assistant/MugiAssistantParser.kt` (phone's rule parser, ported), `MugiAssistant.kt` (resolve via Continue
+  watching, add-on episode lists and TMDB; link ranking), `MugiAssistantUi.kt` (mic button, listening bar, ready card with
+  countdown, "which one", failed card).
+- Hooks: NuvioNavHost (host + header mic), MainActivity.dispatchKeyEvent (SEARCH / VOICE_ASSIST keys),
+  StreamScreenViewModel (assistant request → auto-pick with ranked links).
