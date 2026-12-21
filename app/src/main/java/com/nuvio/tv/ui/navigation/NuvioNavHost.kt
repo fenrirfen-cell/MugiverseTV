@@ -98,6 +98,8 @@ fun NuvioNavHost(
                 PlaybackNavHost(navController, startDestination, hideBuiltInHeaders, discoverIsRoot)
                 // MugiVerse voice assistant (mic button / remote search key).
                 com.nuvio.tv.fenrir.assistant.MugiAssistantHost(onNavigate = { route -> navController.navigate(route) })
+                // MugiVerse: extensions sent from your phone (Linked devices).
+                com.nuvio.tv.fenrir.social.MugiExtensionsInboxHost(onNavigate = { route -> navController.navigate(route) })
             }
         }
     }

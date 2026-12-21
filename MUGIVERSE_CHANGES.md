@@ -200,3 +200,9 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   commands straight to the engine). Hooks: PlayerRuntimeController (mugiLastPaused, unbind in onCleared),
   PlayerViewModel (bind), PlayerRuntimeControllerParty.publishPartyPlayback (own play/pause/seek), PlayerScreen (pill),
   MugiSocialUi (Join → Watch Together, Leave card).
+- Send my extensions phone → TV (Dec 21, mockup approved): server `device_inbox` (one waiting pack per linked TV;
+  `POST /v1/devices/{id}/extensions` phone only, `GET`/`DELETE /v1/devices/inbox` TV only; 7-day expiry; dropped on
+  unlink). Phone: Friends → Your TVs → "Send extensions". TV: `fenrir/social/MugiExtensionsInbox.kt` (checks every
+  45 s while open and not on a Kids profile; review → add CloudStream repos via PluginManager with the phone's plugins
+  on and the rest off in newly added repos; reading/Aniyomi repos stay on the phone). Hook: NuvioNavHost (beside the
+  assistant host). Community copy: `DeviceInbox` + 3 calls in CommunityApi (same in the phone's `community/`).

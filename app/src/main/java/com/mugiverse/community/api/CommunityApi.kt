@@ -52,6 +52,8 @@ private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encod
 @Serializable data class LinkedDevices(val devices: List<LinkedDevice>, val thisDevice: String? = null)
 @Serializable data class LinkPreview(val label: String)
 @Serializable data class LinkApproved(val label: String, val devices: List<LinkedDevice>)
+/** "Send my extensions" to your own TV: the pack waiting for this TV (the TV only). */
+@Serializable data class DeviceInbox(val pack: String? = null, val sentAt: Long? = null)
 @Serializable data class LinkStart(val linkId: String, val code: String, val expiresAt: Long)
 @Serializable data class LinkState(val status: String)
 @Serializable private data class ActionList(val actions: List<MyAction>)
@@ -136,6 +138,14 @@ class CommunityApi(baseUrl: String, private val http: HttpClient) {
     suspend fun approveLink(code: String): LinkApproved = call(HttpMethod.Post, "/v1/link/approve", obj { put("code", code) }, LinkApproved.serializer())
     suspend fun devices(): LinkedDevices = call(HttpMethod.Get, "/v1/devices", out = LinkedDevices.serializer())
     suspend fun unlinkDevice(id: String) { call(HttpMethod.Delete, "/v1/devices/${seg(id)}", out = Ok.serializer()) }
+    /** Phone: leaves this phone's packed extension list for one of its TVs (a newer one replaces a waiting one). */
+    suspend fun sendExtensionsToDevice(id: String, pack: String) {
+        call(HttpMethod.Post, "/v1/devices/${seg(id)}/extensions", obj { put("pack", pack) }, Ok.serializer())
+    }
+    /** TV: the pack its phone left for it, if any. */
+    suspend fun deviceInbox(): DeviceInbox = call(HttpMethod.Get, "/v1/devices/inbox", out = DeviceInbox.serializer())
+    /** TV: took (or declined) the waiting pack. */
+    suspend fun clearDeviceInbox() { call(HttpMethod.Delete, "/v1/devices/inbox", out = Ok.serializer()) }
     suspend fun startLink(challengeId: String, deviceKey: String, signature: String, label: String): LinkStart =
         call(HttpMethod.Post, "/v1/link/start", obj { put("challengeId", challengeId); put("deviceKey", deviceKey); put("signature", signature); put("label", label) }, LinkStart.serializer())
     suspend fun linkStatus(linkId: String): LinkState = call(HttpMethod.Get, "/v1/link/status?id=${seg(linkId)}", out = LinkState.serializer())
