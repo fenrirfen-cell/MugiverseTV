@@ -7,6 +7,8 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 - **Show a polished mockup before any new or changed UI** (rich 16:9 TV frames with artwork, glass, focus glow — not
   wireframes). Build only after the owner approves it.
 - He tests on the TV with **GitHub test builds**, not PC builds. Keys live only in GitHub secrets.
+- **Phone builds must reach him through the app's own updater** (Dec 21): main line + a `.github/beta-request.txt` line.
+  Never hand him a `friends-beta-N` APK; those are never offered in the app.
 - `fenrir-tv` is the release branch: a push there publishes a real release that installed TVs update to. The owner
   OK'd releasing from it (Dec 20, r13 = MugiVerse TV 1.2.0-beta.9). Ask before pushing there again.
 - Phone main line (`fenrirfen-cell/mugiverse`, `feature/atlas-4`): pushing + a line in `.github/beta-request.txt` makes a
@@ -18,9 +20,9 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (beta r850 requested Dec 21) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r855**, Dec 21) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
-| Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices deployed Dec 21 (103 tests pass: `cd community-server && npm test`, no install needed) |
+| Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
 ## Done (all compiled; most NOT yet tested on a TV — the owner's test is the gate)
 - Phase 0–1: upstream merge, rename, Spanish-only app, stall switch, Home rows, Surprise me, rating, story memory,
@@ -32,17 +34,15 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r18** (extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r19** (same code as r18: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
-1. **Phone: done Dec 21 (beta r852, not yet tested by the owner).** Books without a backup list in Library tools,
-   new-source offer banner in the Library (tsundoku ce23663), plus 848–850 backup work. Nothing left here
-   unless the owner reports problems. Still: don't promote to everyone until the owner has tested Friends.
+1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
+   redesign", blue) and Friends → Your TVs → Send extensions. The owner said it's all good. Not in any beta yet: the
+   anime adult check (`feature/anime-adult-check`); ask before sending. Don't promote to everyone until he says so.
 2. **TV Phase 3**
-   - Send my extensions phone → TV: **built Dec 21; server deployed, phone beta requested (7th Dec 21); not yet tested** (mockup approved: Design
-     artifact "MugiVerse TV: Send my extensions"). TV code on this branch; server change on phone repo branch
-     `friends/extensions-to-tv` (104 tests pass), phone button on `feature/extensions-to-tv`. Server deploy and phone
-     beta wait for the owner's OK. Only from a linked phone for now (QR import not built).
+   - Send my extensions phone → TV: **built and live on all three sides (Dec 21): TV r14+, server deployed, phone
+     r853+.** Not confirmed on a TV yet. Only from a linked phone (QR import not built).
    - Full Watch Together party screens on TV: **built Dec 21 (mockup approved), not yet tested on a TV.** Chat is read-only on the TV
      (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
@@ -59,3 +59,6 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   checks; computer-use access expires after 2 h idle.
 - Phone builds can fail on Maven Central "429 Too Many Requests" when two run at once: rerun the failed job.
 - Friends test builds (`friends-beta-N`) are never offered by the phone's updater; use the main line instead.
+- **Never push `friends-deploy` from a sparse/partial checkout**: on Dec 21 that deleted every other file on the branch
+  (restored at once, nothing live broke). Check `git show --stat` before pushing it.
+- Pushes that only touch `.md` files don't start a TV test build.
