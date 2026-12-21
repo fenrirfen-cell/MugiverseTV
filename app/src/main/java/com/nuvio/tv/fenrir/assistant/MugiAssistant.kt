@@ -214,7 +214,7 @@ object MugiAssistant {
             withTimeoutOrNull(8000) {
                 deps.meta().getMetaFromAllAddons(type, id).first { it !is NetworkResult.Loading }
             }
-        }.getOrNull().let { (it as? NetworkResult.Success)?.data?.videos.orEmpty() }
+        }.getOrNull().let { (it as? NetworkResult.Success<com.nuvio.tv.domain.model.Meta>)?.data?.videos.orEmpty() }
             .filter { it.season != null && it.episode != null }
             .sortedWith(compareBy({ it.season }, { it.episode }))
 
