@@ -47,7 +47,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
-   - **WAITING FOR THE OWNER'S OK (mockup made Dec 21, nothing coded):** Design artifact "MugiVerse TV: Shared screen and
+   - **PHONE CHAT SCREEN, WAITING FOR THE OWNER'S OK (mockup made Dec 21, nothing coded):** boards "Inside a chat" and
+     "Press and hold a message" on the Design "MugiVerse phone: Friends redesign". Code: `RoomScreen.kt` (`RoomScreen`,
+     `PostItem`, `Composer`) in the phone's `community` module; reuse `FriendsLook` and friends in `Glass.kt`. Public rooms,
+     story and reading chats share this screen: keep Spoiler Shield, tags, pins and report. Known bug to fix with it:
+     "Load earlier messages" shows until an older page comes back empty, even in a one-message chat.
+   - **APPROVED Dec 21, nothing coded yet (owner wants the phone chat screen done first, see below):** Design artifact "MugiVerse TV: Shared screen and
      privacy" (https://claude.ai/artifact/6otUHTQ4yd4uX7s8ZmWviM), six screens. Don't build a screen he hasn't approved.
      1–3 Shared screen: hide watched rows (Continue Watching, For you, Rediscover, Captain's Log), Social, optionally
      Library + alerts; "Don't save what we watch"; until off / 3 hours / until tomorrow; chip in the Home header; PIN to
