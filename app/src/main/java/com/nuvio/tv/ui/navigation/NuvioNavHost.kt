@@ -1480,6 +1480,16 @@ private fun PlaybackNavHost(
             )
         }
 
+        // MugiVerse screens.
+        rootComposable(Screen.MugiReleaseRadar.route) {
+            com.nuvio.tv.fenrir.MugiReleaseRadar.Screen(
+                onOpen = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }
+            )
+        }
+        rootComposable(Screen.MugiCaptainsLog.route) {
+            com.nuvio.tv.fenrir.MugiCaptainsLog.Screen()
+        }
+
         rootComposable(Screen.Calendar.route) {
             CalendarScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,

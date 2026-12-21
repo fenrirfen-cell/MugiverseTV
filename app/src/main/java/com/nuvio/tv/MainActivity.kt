@@ -52,6 +52,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Radar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tv
@@ -1193,6 +1195,8 @@ open class MainActivity : ComponentActivity() {
                         buildSet {
                             add(Screen.Home.route)
                             add(Screen.AniDrama.route)
+                            add(Screen.MugiReleaseRadar.route)
+                            add(Screen.MugiCaptainsLog.route)
                             add(Screen.Search.route)
                             add(Screen.Library.route)
                             if (!hideCalendar) {
@@ -1235,6 +1239,23 @@ open class MainActivity : ComponentActivity() {
                                     route = Screen.AniDrama.route,
                                     label = "Ani-drama",
                                     icon = Icons.Default.Tv
+                                )
+                            )
+                            // MugiVerse: Release Radar and Captain's Log.
+                            val mugiSpanish = com.nuvio.tv.fenrir.SpanishApp.enabled ||
+                                com.nuvio.tv.fenrir.FenrirSpanishMode.enabled.value
+                            add(
+                                DrawerItem(
+                                    route = Screen.MugiReleaseRadar.route,
+                                    label = if (mugiSpanish) "Radar de estrenos" else "Release Radar",
+                                    icon = Icons.Default.Radar
+                                )
+                            )
+                            add(
+                                DrawerItem(
+                                    route = Screen.MugiCaptainsLog.route,
+                                    label = if (mugiSpanish) "Bitácora" else "Captain's Log",
+                                    icon = Icons.Default.Insights
                                 )
                             )
                             if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {
