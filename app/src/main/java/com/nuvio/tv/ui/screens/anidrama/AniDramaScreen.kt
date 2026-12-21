@@ -103,6 +103,7 @@ fun AniDramaScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .then(with(com.nuvio.tv.fenrir.MugiDesign) { Modifier.mugiAmethystPage() }) // MugiVerse
             .padding(top = 20.dp),
     ) {
         Row(

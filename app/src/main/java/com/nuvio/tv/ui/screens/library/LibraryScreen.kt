@@ -322,6 +322,7 @@ fun LibraryScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .then(with(com.nuvio.tv.fenrir.MugiDesign) { Modifier.mugiAmethystPage() }) // MugiVerse
             .restoreGridFocus {
                 val key = lastFocusedPosterKey?.takeIf { it in visibleItemIndexByKey } ?: firstVisibleCardKey
                 key?.let { posterFocusRequesters[it] }

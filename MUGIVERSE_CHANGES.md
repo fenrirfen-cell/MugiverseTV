@@ -176,3 +176,5 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - Theme: ThemeColors.Fenrir is now the Amethyst palette (lavender accent, purple surfaces, lavender focus).
 - Hooks: ModernHomeContent / ClassicHomeContent (page light), NuvioNavHost (alerts bell), PlayerScreen (source chip).
 - MugiVerse components use MugiDesign tokens and glass buttons; Top 10 numerals are outlined lavender.
+- Restyle: page light on Discover, Library, Ani-Drama, Settings; glass side menu (ModernSidebarBlurPanel, collapsed pill
+  in MainActivity); player controls on a glass island with Amethyst-ink gradients (PlayerScreen.PlayerControlsOverlay).

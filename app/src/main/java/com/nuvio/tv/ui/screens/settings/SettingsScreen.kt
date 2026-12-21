@@ -424,6 +424,7 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .then(with(com.nuvio.tv.fenrir.MugiDesign) { Modifier.mugiAmethystPage() }) // MugiVerse
             .padding(
                 start = NuvioTheme.spacing.xxl,
                 end = NuvioTheme.spacing.xxl,

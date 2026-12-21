@@ -44,6 +44,8 @@ object MugiDesign {
     val Glass: Brush = Brush.verticalGradient(0f to Color(0xF23A2A5A), 0.38f to Color(0xF5261C40), 1f to Color(0xF81A1430))
     /** Denser glass for controls over bright artwork. */
     val Island: Brush = Brush.verticalGradient(0f to Color(0xF73C2C5C), 0.4f to Color(0xFA261C40), 1f to Color(0xFC160F28))
+    /** Player control island: lighter, so the picture still shows through a little. */
+    val PlayerIsland: Brush = Brush.verticalGradient(0f to Color(0xB33C2C5C), 0.4f to Color(0xC7261C40), 1f to Color(0xD9160F28))
     /** Clear rim, brightest along the top, never neon. */
     val Rim: Brush = Brush.verticalGradient(0f to Color(0x6BFFFFFF), 0.4f to Color(0x26FFFFFF), 1f to Color(0x17FFFFFF))
     val AccentGradient = listOf(Violet, Glow)

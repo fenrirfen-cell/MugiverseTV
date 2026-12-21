@@ -3015,7 +3015,7 @@ private fun PlayerControlsOverlay(
     val topGradientBrush = remember {
         Brush.verticalGradient(
             colors = listOf(
-                Color.Black.copy(alpha = 0.7f),
+                Color(0xFF05030A).copy(alpha = 0.7f), // MugiVerse: Amethyst ink
                 Color.Transparent
             )
         )
@@ -3024,7 +3024,7 @@ private fun PlayerControlsOverlay(
         Brush.verticalGradient(
             colors = listOf(
                 Color.Transparent,
-                Color.Black.copy(alpha = 0.8f)
+                Color(0xFF05030A).copy(alpha = 0.85f) // MugiVerse: Amethyst ink
             )
         )
     }
@@ -3060,6 +3060,10 @@ private fun PlayerControlsOverlay(
                     }
                 }
                 .padding(horizontal = NuvioTheme.spacing.xxl, vertical = NuvioTheme.spacing.xl)
+                // MugiVerse: the controls sit on a glass island.
+                .background(com.nuvio.tv.fenrir.MugiDesign.PlayerIsland, RoundedCornerShape(24.dp))
+                .border(1.dp, com.nuvio.tv.fenrir.MugiDesign.Rim, RoundedCornerShape(24.dp))
+                .padding(horizontal = 22.dp, vertical = 16.dp)
         ) {
             val skipIntroVisible = uiState.activeSkipInterval != null
 

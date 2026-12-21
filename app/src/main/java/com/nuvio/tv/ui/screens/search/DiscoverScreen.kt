@@ -84,6 +84,7 @@ fun DiscoverScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(NuvioTheme.colors.Background)
+            .then(with(com.nuvio.tv.fenrir.MugiDesign) { Modifier.mugiAmethystPage() }) // MugiVerse
     ) {
         if (uiState.discoverLocation == DiscoverLocation.OFF) {
             EmptyScreenState(

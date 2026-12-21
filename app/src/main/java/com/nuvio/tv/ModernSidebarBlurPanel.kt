@@ -114,19 +114,23 @@ internal fun ModernSidebarBlurPanel(
     val borderBase = colors.Border
     val isAmoledBlack = bgElevated == Color.Black
     val panelBackgroundBrush = remember(blurEnabled, isAmoledBlack, bgElevated, bgCard) {
-        val baseColor = if (isAmoledBlack) Color.Black else Color(0xFF161618)
+        val baseColor = if (isAmoledBlack) Color.Black else Color(0xFF1C1430) // MugiVerse Amethyst
         val alpha = when {
             blurEnabled -> 0.65f
             isAmoledBlack -> 1f
             else -> 0.97f
         }
-        Brush.verticalGradient(listOf(
+        // MugiVerse: solid sidebar becomes Amethyst glass.
+        if (!blurEnabled && !isAmoledBlack) com.nuvio.tv.fenrir.MugiDesign.Glass
+        else Brush.verticalGradient(listOf(
             baseColor.copy(alpha = alpha),
             baseColor.copy(alpha = alpha)
         ))
     }
     val panelBorderColor = remember(isAmoledBlack, blurEnabled, borderBase) {
-        if (!blurEnabled && isAmoledBlack) borderBase.copy(alpha = 0.9f) else Color.Transparent
+        if (!blurEnabled && isAmoledBlack) borderBase.copy(alpha = 0.9f)
+        else if (!blurEnabled) Color.White.copy(alpha = 0.16f) // MugiVerse glass rim
+        else Color.Transparent
     }
 
     Column(
