@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Radar
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tv
@@ -1197,6 +1198,7 @@ open class MainActivity : ComponentActivity() {
                             add(Screen.AniDrama.route)
                             add(Screen.MugiReleaseRadar.route)
                             add(Screen.MugiCaptainsLog.route)
+                            add(Screen.MugiSocial.route)
                             add(Screen.Search.route)
                             add(Screen.Library.route)
                             if (!hideCalendar) {
@@ -1256,6 +1258,14 @@ open class MainActivity : ComponentActivity() {
                                     route = Screen.MugiCaptainsLog.route,
                                     label = if (mugiSpanish) "Bitácora" else "Captain's Log",
                                     icon = Icons.Default.Insights
+                                )
+                            )
+                            // MugiVerse Social (Friends linked from the phone).
+                            if (com.nuvio.tv.fenrir.social.MugiSocial.configured) add(
+                                DrawerItem(
+                                    route = Screen.MugiSocial.route,
+                                    label = "Social",
+                                    icon = Icons.Default.People
                                 )
                             )
                             if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {

@@ -154,6 +154,8 @@ android {
         buildConfigField("String", "SIMKL_APP_NAME", buildConfigString(resolveProperty(devProperties, localProperties, "SIMKL_APP_NAME", "nuvio")))
         buildConfigField("String", "MDBLIST_CLIENT_ID", buildConfigString(resolveProperty(devProperties, localProperties, "MDBLIST_CLIENT_ID")))
         buildConfigField("String", "TMDB_API_KEY", "\"${localProperties.getProperty("TMDB_API_KEY", "")}\"")
+        // MugiVerse Friends server (public address, same as the phone's private beta). Blank = Social hidden.
+        buildConfigField("String", "MUGI_FRIENDS_SERVER_URL", "\"${localProperties.getProperty("MUGI_FRIENDS_SERVER_URL", "https://mugiverse-community-test.mugiverse.workers.dev")}\"")
         buildConfigField("String", "TV_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("TV_LOGIN_WEB_BASE_URL", "https://nuvio.tv/tv-login")}\"")
         buildConfigField("String", "DEVICE_LOGIN_WEB_BASE_URL", "\"${localProperties.getProperty("DEVICE_LOGIN_WEB_BASE_URL", "https://nuvio.tv/link")}\"")
         buildConfigField("boolean", "DOVI_NATIVE_ENABLED", enableDoviNative.toString())
@@ -624,6 +626,8 @@ dependencies {
     implementation(libs.supabase.storage)
     implementation(libs.supabase.realtime)
     implementation(libs.ktor.client.okhttp)
+    // MugiVerse Friends (com.mugiverse.community, copied from the phone): live chat and Watch Together sockets.
+    implementation("io.ktor:ktor-client-websockets:${libs.versions.ktor.get()}")
     implementation(libs.sentry.android)
 
     // Kotlinx Serialization

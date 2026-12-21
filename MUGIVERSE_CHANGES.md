@@ -185,3 +185,13 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   countdown, "which one", failed card).
 - Hooks: NuvioNavHost (host + header mic), MainActivity.dispatchKeyEvent (SEARCH / VOICE_ASSIST keys),
   StreamScreenViewModel (assistant request → auto-pick with ranked links).
+
+## Phase 3: Social (Friends on TV)
+- Server (phone repo, `friends/linked-devices`, deployed): linked devices — TV code/QR, phone confirms, TV signs in
+  with its own key; unlink; 5 TVs max; TVs can't link or step up.
+- Phone (phone repo, `feature/friends-linked-tv`): Friends → Your TVs (scan/type code, list, unlink).
+- TV: `com/mugiverse/community/**` copied from the phone's Friends module (non-UI; QR expect/actual made plain,
+  passkeys removed, `startLink`/`linkStatus` added to the controller). Build: ktor-client-websockets,
+  BuildConfig.MUGI_FRIENDS_SERVER_URL.
+- New: `fenrir/social/MugiSocial.kt` (TV host), `fenrir/social/MugiSocialUi.kt` (Link this TV, Social home, chats,
+  friends, settings). Hooks: Screen.MugiSocial, NuvioNavHost route, MainActivity side menu item.

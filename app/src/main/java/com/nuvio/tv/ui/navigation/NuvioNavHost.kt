@@ -1513,6 +1513,11 @@ private fun PlaybackNavHost(
         rootComposable(Screen.MugiCaptainsLog.route) {
             com.nuvio.tv.fenrir.MugiCaptainsLog.Screen()
         }
+        rootComposable(Screen.MugiSocial.route) {
+            com.nuvio.tv.fenrir.social.MugiSocialScreen(
+                onOpenTitle = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }
+            )
+        }
 
         rootComposable(Screen.Calendar.route) {
             CalendarScreen(

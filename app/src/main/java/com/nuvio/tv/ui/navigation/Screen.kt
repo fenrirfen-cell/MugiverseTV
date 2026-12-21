@@ -166,6 +166,8 @@ sealed class Screen(val route: String) {
     // MugiVerse screens (fenrir/MugiCaptainsLog.kt, fenrir/MugiReleaseRadar.kt).
     data object MugiCaptainsLog : Screen("mugi_captains_log")
     data object MugiReleaseRadar : Screen("mugi_release_radar")
+    /** MugiVerse Social (fenrir/social): friends, chats, Watch Together invites; the TV is linked to the phone's account. */
+    data object MugiSocial : Screen("mugi_social")
     data object MugiSources : Screen("mugi_sources")
     data object Discover : Screen("discover")
     data object Library : Screen("library")
