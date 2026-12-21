@@ -142,7 +142,8 @@ fun AboutSettingsContent(
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
 
                             if (AppFeaturePolicy.inAppUpdatesEnabled) {
-                                UpdateChannelSettings(initialFocusRequester, modifier = firstRowModifier)
+                                // MugiVerse: updates are owner-only.
+                                if (com.nuvio.tv.fenrir.MugiOwner.areaOpen()) UpdateChannelSettings(initialFocusRequester, modifier = firstRowModifier)
                             }
 
                             SettingsActionRow(

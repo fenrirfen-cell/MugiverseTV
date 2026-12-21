@@ -41,5 +41,7 @@ internal fun ProfileSettingsContent(
                 }
             )
         }
+        // MugiVerse: owner PIN and Safe Browse.
+        MugiOwnerSettings()
     }
 }

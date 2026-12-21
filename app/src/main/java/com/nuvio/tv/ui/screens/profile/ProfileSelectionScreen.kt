@@ -1257,6 +1257,9 @@ private fun ProfileCard(
             )
         )
 
+        // MugiVerse: crown on the owner profile.
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+        com.nuvio.tv.fenrir.MugiOwner.Crown(profile.id, Modifier.padding(end = 4.dp))
         Text(
             text = profile.name,
             style = MaterialTheme.typography.labelLarge.copy(
@@ -1269,6 +1272,7 @@ private fun ProfileCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        }
 
         Spacer(modifier = Modifier.height(ProfileSelectionSpacing.NameToMeta))
 

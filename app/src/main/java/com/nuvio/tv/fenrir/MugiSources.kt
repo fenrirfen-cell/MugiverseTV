@@ -195,7 +195,8 @@ object MugiSources {
     /** Home menu: sources with Home on, pinned first in your order, then by name. */
     fun forHomeMenu(sources: List<FenrirHomeSource>): List<FenrirHomeSource> {
         val s = _state.value
-        val visible = sources.filter { (s.flags[it.id] ?: Flags()).home }
+        val adultOk = MugiOwner.adultAllowed() // Safe Browse
+        val visible = sources.filter { (s.flags[it.id] ?: Flags()).home && (adultOk || !MugiOwner.isAdultSource(it.kinds)) }
         val pinned = s.pinned.mapNotNull { id -> visible.firstOrNull { it.id == id } }
         return pinned + visible.filter { it.id !in s.pinned }.sortedBy { it.name.lowercase() }
     }

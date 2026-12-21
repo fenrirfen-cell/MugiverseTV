@@ -118,6 +118,9 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // Before super.onCreate(): Hilt creates injected services there, and the budget is read once.
         MemoryBudget.init(this)
         super.onCreate()
+        // MugiVerse: owner / Safe Browse and Play from need the app context early.
+        com.nuvio.tv.fenrir.MugiOwner.init(this)
+        com.nuvio.tv.fenrir.MugiPlayFrom.init(this)
         registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

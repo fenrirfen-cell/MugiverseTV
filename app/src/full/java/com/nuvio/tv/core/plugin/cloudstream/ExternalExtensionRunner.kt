@@ -74,6 +74,9 @@ class ExternalExtensionRunner @Inject constructor(
         }
         // MugiVerse: "Used to find links" off for this site, or it needs a login (MugiSources.kt).
         if (!com.nuvio.tv.fenrir.MugiSources.linksOn(api.name)) return@withContext emptyList()
+        // MugiVerse Safe Browse: adult-only sources aren't used on Teen / Kids profiles.
+        if (!com.nuvio.tv.fenrir.MugiOwner.adultAllowed() &&
+            runCatching { api.supportedTypes.any { it.name == "NSFW" } }.getOrDefault(false)) return@withContext emptyList()
 
         try {
             executeInternal(api, tmdbId, mediaType, season, episode)

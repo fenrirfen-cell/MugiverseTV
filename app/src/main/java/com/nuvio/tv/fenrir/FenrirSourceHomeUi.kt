@@ -147,6 +147,7 @@ fun FenrirSourcePickerDialog(
 ) {
     val firstFocus = remember { FocusRequester() }
     var mugiPanel by remember { mutableStateOf<FenrirHomeSource?>(null) }
+    val ownerGuard = MugiOwner.rememberGuard(MugiOwner.Area.SOURCES)
     LaunchedEffect(sources) { runCatching { firstFocus.requestFocus() } }
     NuvioDialog(
         onDismiss = onDismiss,
@@ -208,7 +209,7 @@ fun FenrirSourcePickerDialog(
                             healthId = if (tools != null) source.id else null,
                         )
                         // MugiVerse: right on the remote → this source's settings.
-                        if (tools != null) MugiSourcesUi.GearButton { mugiPanel = source }
+                        if (tools != null) MugiSourcesUi.GearButton { ownerGuard { mugiPanel = source } }
                     }
                     }
                 }
@@ -219,7 +220,7 @@ fun FenrirSourcePickerDialog(
                         MugiSourcesUi.Pill(
                             if (SpanishApp.enabled || FenrirSpanishMode.enabled.value) "Gestionar fuentes" else "Manage sources",
                             icon = androidx.compose.material.icons.Icons.Default.Settings,
-                        ) { onManage() }
+                        ) { ownerGuard { onManage() } }
                     }
                 }
             }

@@ -163,3 +163,10 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 ## Discover extras (Phase 1)
 - New: `ui/screens/anidrama/MugiDiscover.kt` (Browse ▾ bar, genre cards with art, TMDB/AniList grids, top of season).
 - Hook: search/DiscoverScreen.kt (Browse bar above; "Add-ons" shows Nuvio's own Discover).
+
+## Owner profile + Safe Browse (Phase 1)
+- New: `fenrir/MugiOwner.kt` (owner = profile 1, TV-only salted PIN, Safe Browse Off/Teen/Kids, Gate, guard, PIN pad, crown),
+  `ui/screens/settings/MugiOwnerSettings.kt` (Settings > Profiles).
+- Hooks: NuvioNavHost (AddonManager, Plugins, MugiSources gated), AboutScreen (updates owner-only),
+  FenrirSourceHomeUi (gear/Manage guarded), MugiSources.forHomeMenu + ExternalExtensionRunner (adult-only sources hidden),
+  ProfileSelectionScreen (crown), ProfileSettingsContent, NuvioApplication (init).

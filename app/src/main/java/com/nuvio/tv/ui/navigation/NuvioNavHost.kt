@@ -1493,7 +1493,9 @@ private fun PlaybackNavHost(
         composable(Screen.MugiSources.route) {
             val sourcesViewModel: com.nuvio.tv.fenrir.FenrirSourceHomeViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel()
-            com.nuvio.tv.fenrir.MugiSourcesUi.Screen(tools = sourcesViewModel.tools)
+            com.nuvio.tv.fenrir.MugiOwner.Gate(com.nuvio.tv.fenrir.MugiOwner.Area.SOURCES, onBack = { navController.popBackStack() }) {
+                com.nuvio.tv.fenrir.MugiSourcesUi.Screen(tools = sourcesViewModel.tools)
+            }
         }
         rootComposable(Screen.MugiReleaseRadar.route) {
             com.nuvio.tv.fenrir.MugiReleaseRadar.Screen(
@@ -1646,10 +1648,13 @@ private fun PlaybackNavHost(
         }
 
         composable(Screen.AddonManager.route) {
+            // MugiVerse: owner-only (PIN) for other profiles.
+            com.nuvio.tv.fenrir.MugiOwner.Gate(com.nuvio.tv.fenrir.MugiOwner.Area.ADDONS, onBack = { navController.popBackStack() }) {
             AddonManagerScreen(
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onBackPress = { navController.popBackStack() }
             )
+            }
         }
 
         composable(Screen.CatalogOrder.route) {
@@ -1700,9 +1705,11 @@ private fun PlaybackNavHost(
 
         if (AppFeaturePolicy.pluginsEnabled) {
             composable(Screen.Plugins.route) {
+                com.nuvio.tv.fenrir.MugiOwner.Gate(com.nuvio.tv.fenrir.MugiOwner.Area.PLUGINS, onBack = { navController.popBackStack() }) {
                 PluginScreen(
                     onBackPress = { navController.popBackStack() }
                 )
+                }
             }
         }
 
