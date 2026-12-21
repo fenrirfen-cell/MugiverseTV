@@ -72,6 +72,8 @@ class ExternalExtensionRunner @Inject constructor(
             Log.e(TAG, "No API loaded for scraper: $scraperId")
             return@withContext emptyList()
         }
+        // MugiVerse: "Used to find links" off for this site, or it needs a login (MugiSources.kt).
+        if (!com.nuvio.tv.fenrir.MugiSources.linksOn(api.name)) return@withContext emptyList()
 
         try {
             executeInternal(api, tmdbId, mediaType, season, episode)

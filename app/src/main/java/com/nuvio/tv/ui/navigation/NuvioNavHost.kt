@@ -247,6 +247,8 @@ private fun PlaybackNavHost(
             val fenrirPicked by com.nuvio.tv.fenrir.FenrirSourceHomePick.selected.collectAsStateWithLifecycle()
             val fenrirViewModel: com.nuvio.tv.fenrir.FenrirSourceHomeViewModel = androidx.hilt.navigation.compose.hiltViewModel()
             val fenrirSources by fenrirViewModel.sources.collectAsStateWithLifecycle()
+            // Every source (also ones hidden from the menu), so the pill stays reachable for "Manage sources".
+            val fenrirAllSources by fenrirViewModel.allHomeSources.collectAsStateWithLifecycle()
             val fenrirScope = androidx.compose.runtime.rememberCoroutineScope()
             var fenrirPickerOpen by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
 
@@ -439,7 +441,7 @@ private fun PlaybackNavHost(
                         }
                     }
                 )
-                if (!fenrirSources.isNullOrEmpty()) {
+                if (!fenrirAllSources.isNullOrEmpty()) {
                     com.nuvio.tv.fenrir.FenrirSourceButton(
                         sourceName = null,
                         onClick = { fenrirViewModel.refreshSources(); fenrirPickerOpen = true }
@@ -455,7 +457,13 @@ private fun PlaybackNavHost(
                         fenrirPickerOpen = false
                         com.nuvio.tv.fenrir.FenrirSourceHomePick.select(fenrirContext, id)
                     },
-                    onDismiss = { fenrirPickerOpen = false }
+                    onDismiss = { fenrirPickerOpen = false },
+                    // MugiVerse: health, updates and each source's settings right in this menu.
+                    tools = fenrirViewModel.tools,
+                    onManage = {
+                        fenrirPickerOpen = false
+                        navController.navigate(Screen.MugiSources.route)
+                    }
                 )
             }
         }
@@ -1481,6 +1489,12 @@ private fun PlaybackNavHost(
         }
 
         // MugiVerse screens.
+        com.nuvio.tv.fenrir.MugiSourcesUi.openSources = { navController.navigate(Screen.MugiSources.route) }
+        composable(Screen.MugiSources.route) {
+            val sourcesViewModel: com.nuvio.tv.fenrir.FenrirSourceHomeViewModel =
+                androidx.hilt.navigation.compose.hiltViewModel()
+            com.nuvio.tv.fenrir.MugiSourcesUi.Screen(tools = sourcesViewModel.tools)
+        }
         rootComposable(Screen.MugiReleaseRadar.route) {
             com.nuvio.tv.fenrir.MugiReleaseRadar.Screen(
                 onOpen = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }

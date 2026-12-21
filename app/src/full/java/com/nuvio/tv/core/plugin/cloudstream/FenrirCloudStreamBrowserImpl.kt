@@ -41,6 +41,7 @@ import javax.inject.Singleton
 class FenrirCloudStreamBrowserImpl @Inject constructor(
     private val pluginManager: PluginManager,
     private val extensionLoader: ExternalExtensionLoader,
+    private val repoParser: ExternalRepoParser,
 ) : FenrirCloudStreamBrowser {
 
     private companion object {
@@ -228,5 +229,101 @@ class FenrirCloudStreamBrowserImpl @Inject constructor(
                     subtitles = subs,
                 )
             }
+    }
+
+    // ------------------------------------------------------------ MugiVerse source tools
+
+    override suspend fun allSources(): List<FenrirHomeSource> = withContext(Dispatchers.IO) {
+        val scrapers = runCatching { pluginManager.enabledScrapers.first() }.getOrDefault(emptyList())
+            .filter { it.type == RepositoryType.EXTERNAL_DEX }
+        scrapers.flatMap { scraper ->
+            runCatching { extensionLoader.getAllApis(scraper.id) }.getOrDefault(emptyList()).map { provider ->
+                FenrirHomeSource(
+                    id = provider.name,
+                    name = provider.name,
+                    subtitle = listOfNotNull(
+                        scraper.name.takeIf { it != provider.name },
+                        "v${scraper.version}",
+                        provider.lang.uppercase().takeIf { it.isNotBlank() },
+                    ).joinToString(" · "),
+                    iconUrl = scraper.logo,
+                )
+            }
+        }.distinctBy { it.id }.sortedBy { it.name.lowercase() }
+    }
+
+    /** Its first home category, or a short search when it has no home page; 15 s at most. */
+    override suspend fun checkSource(sourceId: String): com.nuvio.tv.fenrir.MugiSources.Check = withContext(Dispatchers.IO) {
+        val provider = providers().firstOrNull { it.name == sourceId }
+            ?: return@withContext com.nuvio.tv.fenrir.MugiSources.Check(com.nuvio.tv.fenrir.MugiSources.Health.UNKNOWN, 0)
+        val start = System.currentTimeMillis()
+        var error: Throwable? = null
+        val answered = withTimeoutOrNull(15_000) {
+            try {
+                val hasHome = runCatching { provider.hasMainPage }.getOrDefault(false)
+                val category = if (hasHome) provider.mainPage.firstOrNull() else null
+                if (category != null) {
+                    provider.getMainPage(1, MainPageRequest(category.name, category.data, category.horizontalImages)) != null
+                } else {
+                    provider.search("love", 1) != null
+                }
+            } catch (e: Throwable) {
+                error = e; false
+            }
+        }
+        val ms = System.currentTimeMillis() - start
+        // A site without search or home page can't be checked this way.
+        if (error is NotImplementedError) {
+            return@withContext com.nuvio.tv.fenrir.MugiSources.Check(com.nuvio.tv.fenrir.MugiSources.Health.UNKNOWN, ms)
+        }
+        com.nuvio.tv.fenrir.MugiSources.classify(ms, error, answered == true)
+    }
+
+    /** Plugins whose repository lists a newer version than the one installed. */
+    override suspend fun pendingPluginUpdates(): List<String> = withContext(Dispatchers.IO) {
+        val installed = runCatching { pluginManager.scrapers.first() }.getOrDefault(emptyList())
+            .filter { it.type == RepositoryType.EXTERNAL_DEX }
+        val repos = runCatching { pluginManager.repositories.first() }.getOrDefault(emptyList())
+            .filter { it.type == RepositoryType.EXTERNAL_DEX }
+        repos.flatMap { repo ->
+            val listed = withTimeoutOrNull(30_000) { repoParser.tryParse(repo.url) }?.plugins.orEmpty()
+            installed.filter { it.repositoryId == repo.id }.mapNotNull { mine ->
+                val latest = listed.firstOrNull { it.name == mine.name } ?: return@mapNotNull null
+                val have = mine.version.toIntOrNull() ?: return@mapNotNull null
+                if (latest.version > have) mine.name else null
+            }
+        }.distinct()
+    }
+
+    override suspend fun updatePlugins(): Boolean = withContext(Dispatchers.IO) {
+        val pending = pendingPluginUpdates().toSet()
+        if (pending.isEmpty()) return@withContext true
+        val installed = pluginManager.scrapers.first()
+        val repoIds = installed.filter { it.name in pending }.map { it.repositoryId }.toSet()
+        repoIds.all { pluginManager.refreshRepository(it).isSuccess }
+    }
+
+    override suspend fun pluginSetup(): org.json.JSONObject = withContext(Dispatchers.IO) {
+        val repos = pluginManager.repositories.first()
+        val scrapers = pluginManager.scrapers.first()
+        org.json.JSONObject()
+            .put("repos", org.json.JSONArray(repos.map { it.url }))
+            .put("plugins", org.json.JSONObject().apply { scrapers.forEach { put(it.id, it.enabled) } })
+    }
+
+    override suspend fun restorePluginSetup(setup: org.json.JSONObject): Boolean = withContext(Dispatchers.IO) {
+        val have = pluginManager.repositories.first().map { it.url.trimEnd('/').lowercase() }.toSet()
+        val repos = setup.optJSONArray("repos")
+        for (i in 0 until (repos?.length() ?: 0)) {
+            val url = repos!!.getString(i)
+            if (url.trimEnd('/').lowercase() !in have) runCatching { pluginManager.addRepository(url) }
+        }
+        val wanted = setup.optJSONObject("plugins") ?: return@withContext true
+        pluginManager.scrapers.first().forEach { sc ->
+            if (wanted.has(sc.id) && wanted.optBoolean(sc.id) != sc.enabled) {
+                runCatching { pluginManager.toggleScraper(sc.id, wanted.optBoolean(sc.id)) }
+            }
+        }
+        true
     }
 }

@@ -72,6 +72,26 @@ interface FenrirCloudStreamBrowser {
 
     /** Links for one episode. */
     suspend fun links(episode: FenrirSourceEpisode): List<FenrirSourceLink>
+
+    // ---- MugiVerse source tools (MugiSources.kt). Default: nothing (Play Store build has no plugins).
+
+    /** Every site from your enabled CloudStream plugins, with or without a home page. */
+    suspend fun allSources(): List<FenrirHomeSource> = homeSources()
+
+    /** Asks [sourceId] for something right now: works, slow, down or needs a login. */
+    suspend fun checkSource(sourceId: String): MugiSources.Check = MugiSources.Check(MugiSources.Health.UNKNOWN, 0)
+
+    /** CloudStream plugins with a newer version in their repository. */
+    suspend fun pendingPluginUpdates(): List<String> = emptyList()
+
+    /** Downloads the newer versions (refreshes the repositories that have them). */
+    suspend fun updatePlugins(): Boolean = false
+
+    /** Repositories and which plugins are on, for a backup. */
+    suspend fun pluginSetup(): org.json.JSONObject = org.json.JSONObject()
+
+    /** Puts back a [pluginSetup] backup: adds missing repositories, sets plugins on/off. */
+    suspend fun restorePluginSetup(setup: org.json.JSONObject): Boolean = false
 }
 
 /** Play Store build: no CloudStream plugins. */
@@ -98,6 +118,7 @@ object FenrirSourceHomePick {
     private var loaded = false
 
     fun init(context: Context) {
+        MugiSources.init(context)
         if (loaded) return
         loaded = true
         _selected.value = context.applicationContext

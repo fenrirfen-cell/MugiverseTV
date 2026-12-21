@@ -84,6 +84,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.focus.focusRestorer
@@ -248,6 +249,18 @@ fun PluginScreenContent(
                         onClick = { viewModel.onEvent(PluginUiEvent.StartQrMode) },
                         focusRequester = manageFromPhoneFocusRequester
                     )
+                }
+            }
+
+            // MugiVerse: CloudStream source health, updates, backup and where each source is used.
+            com.nuvio.tv.fenrir.MugiSourcesUi.openSources?.let { open ->
+                item(key = "mugi_sources") {
+                    com.nuvio.tv.fenrir.MugiSourcesUi.Pill(
+                        if (com.nuvio.tv.fenrir.SpanishApp.enabled || com.nuvio.tv.fenrir.FenrirSpanishMode.enabled.value)
+                            "Fuentes: estado, actualizaciones y copia de seguridad"
+                        else "Sources: health, updates and backup",
+                        icon = androidx.compose.material.icons.Icons.Default.Settings,
+                    ) { open() }
                 }
             }
 

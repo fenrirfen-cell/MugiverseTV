@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -140,8 +141,12 @@ fun FenrirSourcePickerDialog(
     selected: String?,
     onPick: (String?) -> Unit,
     onDismiss: () -> Unit,
+    /** MugiVerse: health, updates and per-source settings right in this menu (null = not shown). */
+    tools: FenrirCloudStreamBrowser? = null,
+    onManage: (() -> Unit)? = null,
 ) {
     val firstFocus = remember { FocusRequester() }
+    var mugiPanel by remember { mutableStateOf<FenrirHomeSource?>(null) }
     LaunchedEffect(sources) { runCatching { firstFocus.requestFocus() } }
     NuvioDialog(
         onDismiss = onDismiss,
@@ -153,6 +158,9 @@ fun FenrirSourcePickerDialog(
             modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            if (tools != null) {
+                item(key = "mugi_updates") { MugiSourcesUi.UpdatesBanner(tools, Modifier.padding(bottom = 6.dp)) }
+            }
             item(key = "nuvio") {
                 SourceRow(
                     name = "Nuvio home",
@@ -176,18 +184,35 @@ fun FenrirSourcePickerDialog(
                     )
                 }
                 else -> items(sources, key = { it.id }) { source ->
-                    SourceRow(
-                        name = source.name,
-                        subtitle = source.subtitle,
-                        letter = source.name.take(1).uppercase(),
-                        iconUrl = source.iconUrl,
-                        selected = selected == source.id,
-                        onClick = { onPick(source.id) },
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SourceRow(
+                            name = source.name,
+                            subtitle = source.subtitle,
+                            letter = source.name.take(1).uppercase(),
+                            iconUrl = source.iconUrl,
+                            selected = selected == source.id,
+                            onClick = { onPick(source.id) },
+                            modifier = Modifier.weight(1f),
+                            healthId = if (tools != null) source.id else null,
+                        )
+                        // MugiVerse: right on the remote → this source's settings.
+                        if (tools != null) MugiSourcesUi.GearButton { mugiPanel = source }
+                    }
+                }
+            }
+            if (onManage != null) {
+                item(key = "mugi_manage") {
+                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
+                        MugiSourcesUi.Pill(
+                            if (SpanishApp.enabled || FenrirSpanishMode.enabled.value) "Gestionar fuentes" else "Manage sources",
+                            icon = androidx.compose.material.icons.Icons.Default.Settings,
+                        ) { onManage() }
+                    }
                 }
             }
         }
     }
+    if (tools != null) mugiPanel?.let { MugiSourcesUi.Panel(it, tools) { mugiPanel = null } }
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -200,6 +225,8 @@ private fun SourceRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     iconUrl: String? = null,
+    /** MugiVerse: show this source's health dot. */
+    healthId: String? = null,
 ) {
     val shape = RoundedCornerShape(10.dp)
     Surface(
@@ -234,6 +261,10 @@ private fun SourceRow(
                 if (subtitle.isNotBlank()) {
                     Text(subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 1, color = Color(0xFF888780))
                 }
+            }
+            if (healthId != null) {
+                MugiSourcesUi.HealthDot(healthId)
+                Spacer(Modifier.width(8.dp))
             }
             if (selected) Text("✓", color = Red, fontWeight = FontWeight.Bold)
         }

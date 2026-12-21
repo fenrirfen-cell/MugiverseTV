@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
@@ -58,8 +59,16 @@ class FenrirSourceHomeViewModel @Inject constructor(
     val state: StateFlow<FenrirSourceHomeState> = _state.asStateFlow()
 
     private val _sources = MutableStateFlow<List<FenrirHomeSource>?>(null)
-    /** Sites with their own home page; null until checked. */
-    val sources: StateFlow<List<FenrirHomeSource>?> = _sources.asStateFlow()
+    /** Sites with their own home page, as the menu shows them (MugiVerse: Home switch and pins applied); null until checked. */
+    val sources: StateFlow<List<FenrirHomeSource>?> =
+        kotlinx.coroutines.flow.combine(_sources, MugiSources.state) { list, _ -> list?.let(MugiSources::forHomeMenu) }
+            .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+
+    /** Every site, with no menu filtering (the source settings list). */
+    val allHomeSources: StateFlow<List<FenrirHomeSource>?> = _sources.asStateFlow()
+
+    /** MugiVerse source tools (health checks, updates, backup) run through the CloudStream bridge. */
+    val tools: FenrirCloudStreamBrowser get() = browser
 
     private var loadJob: Job? = null
 
@@ -70,6 +79,7 @@ class FenrirSourceHomeViewModel @Inject constructor(
     fun refreshSources() {
         viewModelScope.launch {
             _sources.value = runCatching { browser.homeSources() }.getOrDefault(emptyList())
+            MugiSources.checkIfDue(browser)
         }
     }
 

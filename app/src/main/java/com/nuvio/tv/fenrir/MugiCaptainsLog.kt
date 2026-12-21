@@ -141,7 +141,7 @@ object MugiCaptainsLog {
         var d = if (today in allDays) today else today.minusDays(1)
         while (d in allDays) { streak++; d = d.minusDays(1) }
         var best = 0; var run = 0; var prev: LocalDate? = null
-        allDays.forEach { x -> run = if (prev != null && prev!!.plusDays(1) == x) run + 1 else 1; best = maxOf(best, run); prev = x }
+        allDays.forEach { x -> run = if (prev?.plusDays(1) == x) run + 1 else 1; best = maxOf(best, run); prev = x }
 
         // Trend: events in this period vs the same length just before.
         val trend = period.days?.let { n ->
