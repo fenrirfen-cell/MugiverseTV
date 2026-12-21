@@ -195,3 +195,8 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   BuildConfig.MUGI_FRIENDS_SERVER_URL.
 - New: `fenrir/social/MugiSocial.kt` (TV host), `fenrir/social/MugiSocialUi.kt` (Link this TV, Social home, chats,
   friends, settings). Hooks: Screen.MugiSocial, NuvioNavHost route, MainActivity side menu item.
+- Watch Together: `fenrir/social/MugiWatchTogether.kt` (join/leave, public catalog id via TMDB, player status pill),
+  `ui/screens/player/MugiWatchTogetherPlayer.kt` (adapter: attach on matching title/episode, on-device source check,
+  commands straight to the engine). Hooks: PlayerRuntimeController (mugiLastPaused, unbind in onCleared),
+  PlayerViewModel (bind), PlayerRuntimeControllerParty.publishPartyPlayback (own play/pause/seek), PlayerScreen (pill),
+  MugiSocialUi (Join → Watch Together, Leave card).

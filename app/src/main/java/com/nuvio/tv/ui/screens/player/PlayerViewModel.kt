@@ -167,6 +167,7 @@ class PlayerViewModel @Inject constructor(
 
     init {
         controller.bindParty()
+        controller.bindMugiWatchTogether() // MugiVerse Watch Together
     }
 
     val party: com.nuvio.tv.core.party.PartyRepository

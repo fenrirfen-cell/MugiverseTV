@@ -88,6 +88,12 @@ object MugiSocial {
             }
         }
 
+        override fun watchTogether(mediaKey: String, mediaType: String, title: String, episode: com.mugiverse.community.model.PartyEpisode?) {
+            MugiWatchTogether.partyMedia.value = mediaKey to episode
+            MugiWatchTogether.partyTitle.value = title
+            titleFor(mediaKey, mediaType)?.let { (id, type) -> openTitleHandler?.invoke(id, type) }
+        }
+
         override fun openTitle(mediaKey: String) {
             titleFor(mediaKey)?.let { (id, type) -> openTitleHandler?.invoke(id, type) }
         }

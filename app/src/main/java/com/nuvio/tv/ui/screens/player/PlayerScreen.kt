@@ -1606,6 +1606,15 @@ fun PlayerScreen(
             com.nuvio.tv.fenrir.MugiPlayerSourceChip(uiState.currentStreamAddonName ?: uiState.currentStreamName)
         }
 
+        // MugiVerse Watch Together: status pill and friends' reactions.
+        com.nuvio.tv.fenrir.social.MugiPartyStatusPill(
+            controlsVisible = playerControlsVisible,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 28.dp, top = NuvioTheme.spacing.xl + 92.dp)
+                .zIndex(2.15f)
+        )
+
         // Controls overlay
         AnimatedVisibility(
             visible = playerControlsVisible,

@@ -163,6 +163,7 @@ internal fun PlayerRuntimeController.publishPartyPlayback(
     rate: Float = partyBaseRate(),
     paused: Boolean = !hasActivePlayIntent(),
 ) {
+    publishMugiWatchTogether(positionMs, paused) // MugiVerse Watch Together
     if (!isPartySynced) return
     party.publishPlayback(paused = paused, positionMs = positionMs, rate = rate)
 }

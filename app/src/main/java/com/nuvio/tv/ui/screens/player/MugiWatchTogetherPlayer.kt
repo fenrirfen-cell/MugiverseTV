@@ -1,0 +1,131 @@
+package com.nuvio.tv.ui.screens.player
+
+import com.mugiverse.community.party.PlayerCommand
+import com.mugiverse.community.party.PlayerSnapshot
+import com.mugiverse.community.party.SourceEligibility
+import com.mugiverse.community.party.SourceFacts
+import com.mugiverse.community.party.SourceKind
+import com.mugiverse.community.party.WatchPartyPlayer
+import com.mugiverse.community.party.WatchPartySession
+import com.nuvio.tv.fenrir.social.MugiWatchTogether
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/*
+ * MugiVerse Watch Together in the TV player (Phase 3). Same rules as the phone (PlayerScreenRuntimeFriends):
+ *  - attaches only while the party's title (and episode) is the one playing,
+ *  - the source is checked on the TV with Friends' rules, again whenever the stream / episode changes; nothing about
+ *    it is sent,
+ *  - the person's own play / pause / seek are reported through the player's old party points (publishPartyPlayback),
+ *  - party commands go straight to the engine, so they never echo back.
+ */
+
+private fun PlayerRuntimeController.mugiSourceKey(): String? =
+    _uiState.value.currentStreamUrl?.let { "${it.hashCode()}:${currentSeason}:${currentEpisode}" }
+
+private fun hostOf(url: String?): String? =
+    url?.substringAfter("://", "")?.substringBefore('/')?.substringBefore('?')?.substringAfterLast('@')?.lowercase()?.takeIf { it.isNotBlank() }
+
+private fun pathOf(url: String?): String? =
+    url?.substringAfter("://", "")?.let { rest -> rest.indexOf('/').takeIf { it >= 0 }?.let { rest.substring(it) } }?.lowercase()
+
+private fun PlayerRuntimeController.mugiSourceFacts(catalogId: String?, catalogAdult: Boolean?): SourceFacts {
+    val url = _uiState.value.currentStreamUrl
+    val scheme = url?.substringBefore("://", "")?.lowercase().orEmpty()
+    val kind = when {
+        url.isNullOrBlank() -> SourceKind.Unknown
+        scheme == "file" || scheme == "content" -> SourceKind.LocalFile
+        scheme == "magnet" -> SourceKind.PluginTorrent
+        else -> SourceKind.PluginStream
+    }
+    return SourceFacts(
+        kind = kind,
+        providerAdult = null,
+        catalogId = catalogId,
+        catalogAdult = catalogAdult,
+        requestedHost = hostOf(url),
+        resolvedHost = hostOf(url),
+        resolvedPath = pathOf(url),
+    )
+}
+
+private class MugiPartyAdapter(private val c: PlayerRuntimeController) : WatchPartyPlayer {
+    override fun snapshot() = PlayerSnapshot(
+        positionMs = c.currentPlaybackPositionMs() ?: 0L,
+        isPlaying = c.hasActivePlayIntent(),
+        isLoading = c._uiState.value.isBuffering,
+        durationMs = c.currentPlaybackDurationMs().coerceAtLeast(0L),
+        speed = c._uiState.value.playbackSpeed,
+        sourceKey = c.mugiSourceKey(),
+    )
+
+    override fun apply(command: PlayerCommand) {
+        when (command) {
+            PlayerCommand.Play -> { c.userPausedManually = false; c.setPlaybackPaused(false) }
+            PlayerCommand.Pause -> { c.userPausedManually = true; c.setPlaybackPaused(true) }
+            is PlayerCommand.SeekTo -> c.seekPlaybackTo(command.positionMs.coerceAtLeast(0L))
+            is PlayerCommand.SetSpeed -> c.setPlaybackSpeedInternal(command.rate)
+        }
+        c.mugiLastPaused = !c.hasActivePlayIntent()
+    }
+}
+
+/** The adapter attached right now (null = not in a party for this title). */
+private val attached = java.util.WeakHashMap<PlayerRuntimeController, Pair<WatchPartySession, MugiPartyAdapter>>()
+
+/** Called from the old party publish point: the person's own play / pause / seek. */
+internal fun PlayerRuntimeController.publishMugiWatchTogether(positionMs: Long, paused: Boolean) {
+    val (session, _) = attached[this] ?: return
+    val before = mugiLastPaused
+    mugiLastPaused = paused
+    when {
+        before == null || before != paused -> if (paused) session.onLocalPause(positionMs) else session.onLocalPlay(positionMs)
+        else -> session.onLocalSeek(positionMs)
+    }
+}
+
+/** Watches for a Watch Together party and attaches this player while its title / episode is playing. */
+internal fun PlayerRuntimeController.bindMugiWatchTogether() {
+    val sessions = MugiWatchTogether.sessionFlow(context) ?: return
+    scope.launch {
+        combine(sessions, MugiWatchTogether.partyMedia) { s, media -> s to media }.collectLatest { (session, media) ->
+            attached.remove(this@bindMugiWatchTogether)?.first?.attachPlayer(null, null)
+            MugiWatchTogether.attachedSession.value = null
+            if (session == null || media == null) return@collectLatest
+            val (catalogId, adult) = MugiWatchTogether.catalogFor(contentId, contentType)
+            // Episode and stream changes re-check the source; a different title or episode detaches.
+            _uiState.map { it.currentStreamUrl to (currentSeason to currentEpisode) }.distinctUntilChanged().collect {
+                val partyEp = session.view.value.state?.episode ?: media.second
+                val matches = catalogId != null && catalogId == media.first &&
+                    (partyEp == null || (partyEp.season == currentSeason && partyEp.episode == currentEpisode))
+                val current = attached[this@bindMugiWatchTogether]
+                if (!matches) {
+                    if (current != null) { session.attachPlayer(null, null); attached.remove(this@bindMugiWatchTogether); MugiWatchTogether.attachedSession.value = null }
+                    return@collect
+                }
+                val key = mugiSourceKey() ?: ""
+                val checked = SourceEligibility.checkSource(key, mugiSourceFacts(catalogId, adult))
+                if (current == null) {
+                    val adapter = MugiPartyAdapter(this@bindMugiWatchTogether)
+                    attached[this@bindMugiWatchTogether] = session to adapter
+                    mugiLastPaused = !hasActivePlayIntent()
+                    session.attachPlayer(adapter, checked)
+                    MugiWatchTogether.attachedSession.value = session
+                } else {
+                    session.updateSource(checked)
+                }
+            }
+        }
+    }
+}
+
+internal fun PlayerRuntimeController.unbindMugiWatchTogether() {
+    attached.remove(this)?.first?.attachPlayer(null, null)
+    MugiWatchTogether.attachedSession.value = null
+}
+
+/** Whether this player is in a Watch Together party right now (for the overlay). */
+internal fun PlayerRuntimeController.mugiWatchTogetherSession(): WatchPartySession? = attached[this]?.first

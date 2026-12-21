@@ -589,6 +589,8 @@ class PlayerRuntimeController(
     internal var nextEpisodePreloadJob: Job? = null
     internal var nextEpisodePreloadTriggered: Boolean = false
     internal var userPausedManually = false
+    /** MugiVerse Watch Together: last play/pause state reported to the party (MugiWatchTogetherPlayer.kt). */
+    internal var mugiLastPaused: Boolean? = null
 
     @Volatile
     internal var isInBackground: Boolean = false
@@ -937,6 +939,7 @@ class PlayerRuntimeController(
     }
 
     fun onCleared() {
+        unbindMugiWatchTogether() // MugiVerse
         playerSession.close()
         stopServerPlayback()
         cancelStreamFallback()

@@ -317,6 +317,9 @@ private fun SocialHome(controller: CommunityController, me: Me, reactions: List<
 @Composable
 private fun HomeTab(controller: CommunityController, onChat: (ConversationSummary) -> Unit) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val activeParty by controller.activeParty.collectAsState()
+    val partyTitle by MugiWatchTogether.partyTitle.collectAsState()
     var invites by remember { mutableStateOf<List<PartyInvitation>>(emptyList()) }
     var friends by remember { mutableStateOf<FriendsOverview?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
@@ -328,15 +331,23 @@ private fun HomeTab(controller: CommunityController, onChat: (ConversationSummar
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(30.dp)) {
         Column(Modifier.weight(1f)) {
             notice?.let { Text(it, fontSize = 14.sp, color = MugiDesign.Accent, modifier = Modifier.padding(bottom = 10.dp)) }
+            // In a Watch Together party: what it is, and leave.
+            activeParty?.let { party ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 14.dp).mugiGlass(RoundedCornerShape(22.dp), island = true).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t("WATCHING TOGETHER", "VIENDO JUNTOS"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Glow)
+                        Text(partyTitle ?: t("Party", "Fiesta"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Text)
+                        Text(t("Open the title, pick your link and press play: it syncs with your friends.", "Abre el título, elige tu enlace y dale play: se sincroniza con tus amigos."), fontSize = 13.sp, color = MugiDesign.Muted)
+                    }
+                    Pill(t("Leave", "Salir")) { MugiWatchTogether.leave(context) }
+                }
+            }
             invites.take(2).forEach { inv ->
                 InviteCard(inv,
                     onJoin = {
                         scope.launch {
-                            runCatching { controller.call { it.acceptPartyInvite(inv.partyId) } }
-                                .onSuccess {
-                                    notice = t("You joined. Pick your own link on the title page.", "Te uniste. Elige tu enlace en la página del título.")
-                                    MugiSocial.titleFor(inv.mediaKey, inv.mediaType)?.let { (id, type) -> MugiSocial.openTitleHandler?.invoke(id, type) }
-                                }
+                            // Accept, connect, and open the title: pick your own link; play / pause / seek then sync.
+                            runCatching { MugiWatchTogether.join(context, inv.partyId, accept = true) }
                                 .onFailure { notice = errorText(it) }
                             reload++
                         }
