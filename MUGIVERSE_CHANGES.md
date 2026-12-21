@@ -159,3 +159,7 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
 - Hooks: FenrirHomeSource.kinds, FenrirCloudStreamBrowserImpl (kinds), FenrirSourceHomeUi (section headers),
   MugiSourcesUi.Panel (section pills), StreamProviderGrouping (preferred source first),
   StreamScreenViewModel (current title, remember on play), HeroSection (Play from button).
+
+## Discover extras (Phase 1)
+- New: `ui/screens/anidrama/MugiDiscover.kt` (Browse ▾ bar, genre cards with art, TMDB/AniList grids, top of season).
+- Hook: search/DiscoverScreen.kt (Browse bar above; "Add-ons" shows Nuvio's own Discover).

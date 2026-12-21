@@ -92,6 +92,21 @@ fun DiscoverScreen(
                 icon = Icons.Default.Search
             )
         } else {
+            // MugiVerse: Browse ▾ — Nuvio's add-on Discover, or Movies / TV / Anime / Asian Drama.
+            val mugiContext = androidx.compose.ui.platform.LocalContext.current
+            var mugiBrowse by remember { mutableStateOf(com.nuvio.tv.ui.screens.anidrama.MugiDiscoverPrefs.get(mugiContext)) }
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(top = NuvioTheme.spacing.lg)) {
+            com.nuvio.tv.ui.screens.anidrama.MugiBrowseBar(
+                selected = mugiBrowse,
+                onSelect = { mugiBrowse = it; com.nuvio.tv.ui.screens.anidrama.MugiDiscoverPrefs.set(mugiContext, it) },
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+            if (mugiBrowse != com.nuvio.tv.ui.screens.anidrama.MugiBrowse.ADDONS) {
+                com.nuvio.tv.ui.screens.anidrama.MugiDiscoverContent(
+                    kind = mugiBrowse,
+                    onOpenDetail = { id, type -> onNavigateToDetail(id, type, "") },
+                )
+            } else
             DiscoverSection(
                 uiState = uiState,
                 posterCardStyle = posterCardStyle,
@@ -130,8 +145,9 @@ fun DiscoverScreen(
                 onItemLongPress = { item, addonBaseUrl ->
                     viewModel.posterOptions.show(item, addonBaseUrl)
                 },
-                modifier = Modifier.padding(top = NuvioTheme.spacing.lg)
+                modifier = Modifier
             )
+            }
         }
 
         val posterOptionsState by viewModel.posterOptions.state.collectAsState()
