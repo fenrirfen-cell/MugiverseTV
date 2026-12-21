@@ -1,0 +1,77 @@
+# MugiVerse TV test build: builds the work branch with the repo's real keys and posts the APKs as a
+# "test-mugiverse-..." pre-release. TVs never auto-update to these: the in-app updater only takes
+# "fenrirtv-" / "mugiversetv-" releases. Download the APK and install it by hand to try it.
+name: MugiVerse TV test build
+
+on:
+  push:
+    branches: ["mugiverse/**"]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mugiverse-test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Keys and signing key
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$LOCAL_PROPERTIES" ] || [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "::error::Secrets LOCAL_PROPERTIES and DEBUG_KEYSTORE_B64 are missing in this repo."
+            exit 1
+          fi
+          printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
+          touch local.dev.properties
+          printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '\r\n\t \"' | base64 -d > "$RUNNER_TEMP/fenrir.jks"
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/fenrir.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=android"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Build MugiVerse TV
+        run: |
+          ./gradlew :app:assembleFullDebug -Pdebuggable=false --stacktrace
+          mkdir -p out
+          cp app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk out/MugiVerseTV-TEST-armeabi-v7a.apk
+          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk out/MugiVerseTV-TEST-universal.apk
+
+      - name: Build MugiVerse TV Español
+        run: |
+          ./gradlew :app:assembleFullDebug -Pdebuggable=false -PmugiverseSpanish=true --stacktrace
+          cp app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk out/MugiVerseTV-Espanol-TEST-armeabi-v7a.apk
+          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk out/MugiVerseTV-Espanol-TEST-universal.apk
+
+      - name: Publish test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="test-mugiverse-r${GITHUB_RUN_NUMBER}"
+          NOTES="TEST build of branch ${GITHUB_REF_NAME} (commit ${GITHUB_SHA::7}). Not offered to TVs as an update.
+
+          Most TVs: download **MugiVerseTV-TEST-armeabi-v7a.apk** (or the Español one). Installs over Fenrir TV / MugiVerse TV and keeps your settings."
+          gh release create "$TAG" out/*.apk --prerelease --latest=false \
+            --title "MugiVerse TV TEST build ${GITHUB_RUN_NUMBER}" --notes "$NOTES" --target "$GITHUB_SHA"
+          # Keep only the 3 newest test builds.
+          gh release list --limit 100 --json tagName --jq '.[] | select(.tagName|startswith("test-mugiverse-")) | .tagName' \
+            | tail -n +4 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done
