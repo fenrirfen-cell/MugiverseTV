@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r855**, Dec 21) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r856**, Dec 21) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -47,7 +47,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
-   - **PHONE CHAT SCREEN: approved, built and pushed to `feature/atlas-4` Dec 21 (9th beta request; check that the run went
+   - **PHONE CHAT SCREEN: approved, built and pushed to `feature/atlas-4` Dec 21 (9th beta request, r856, run
      green).** `ChatParts.kt` (header, bubbles, press and hold, typing box), `RoomScreen.kt`, `ChatCache.kt` (memory-only copy of
      chats, friends and the newest 50 messages, so chats open and close at once), `ChatTime`. Back now steps inside Friends
      (`phoneBack` in `CommunityRoot`). Quick check without an APK: `gh workflow run community-checks.yml --ref <branch>` (3 min).
