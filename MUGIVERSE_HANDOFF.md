@@ -35,11 +35,9 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 - Latest TV test build: **r13**.
 
 ## Next, in order
-1. **Phone (owner asked, Dec 21): mockups, then build**
-   - "Books without a backup" list in Library tools (`MugiAltSources.sourceSummaries()` already counts them).
-   - After installing a new reading source: offer "Look for backups in it now" (`MugiAltSources.findBackupsForSource`).
-   - Already done: automatic backup finder retries (848), book page row + Sources card status (849), novels by
-     other names (850 — **check that build 850 compiled**).
+1. **Phone: done Dec 21 (beta r852, not yet tested by the owner).** Books without a backup list in Library tools,
+   new-source offer banner in the Library (tsundoku ce23663), plus 848–850 backup work. Nothing left here
+   unless the owner reports problems. Still: don't promote to everyone until the owner has tested Friends.
 2. **TV Phase 3**
    - Send my extensions phone → TV (phone has `CommunityHost.extensionsPack()`; TV needs an import screen: CloudStream
      repos + plugins via `PluginManager`). Mockup first.
