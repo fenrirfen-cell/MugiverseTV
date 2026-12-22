@@ -48,6 +48,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
    - **OWNER, Dec 21 evening: don't start the TV screens yet** (phone Friends fixes first; ask before starting them).
+   - **PHONE PARTY BUTTONS IN THE PLAYER, WAITING FOR THE OWNER'S OK (mockup Dec 21, nothing coded):** boards `PlayerParty`,
+     `PlayerSync`, `PlayerQuiet` on "MugiVerse phone: Friends redesign". Replaces `WatchPartyOverlay` (`WatchPartyScreen.kt`),
+     drawn from `RenderFriends()`; it must hide with the player's own controls (`controlsVisible`).
+   - **PHONE, 12th beta request (Dec 21):** a show opened by IMDb id found nothing on a phone without a metadata add-on, and TMDB
+     pages had no episodes. Fixed in `TmdbMetadataService.fetchStandaloneMeta` / `buildEpisodeVideos`.
+     Check the TV (Nuvio base) for the same gap when a party is joined there.
    - **PHONE WATCH PARTY + INVITE IN CHAT: approved and built Dec 21 (11th beta request, r858, published).**
      Phone: `PartyParts.kt` (tab, start sheet, invite dialog, chat card), `CommunityController.sendInviteCards`,
      `FriendsTitles.kt` (Continue watching, TMDB search, posters), party reminders in `MugiFriendsNews.remind`.
