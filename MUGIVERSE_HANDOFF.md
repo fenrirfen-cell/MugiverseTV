@@ -90,8 +90,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      `ServerPlayback`; a playback started in Shared screen stays unsaved to its end. Android TV's own launcher row isn't touched.
      Player voice: `fenrir/assistant/MugiPlayerCommand.kt` (parser, unit-tested), `ui/screens/player/MugiPlayerVoice.kt` ("Ask" button).
      Ani-Drama banner: `ui/screens/anidrama/MugiBanner.kt`; the Continue row now sits under it on the first chip only.
-     Privacy tab: `fenrir/social/MugiPrivacyUi.kt`, reporting in `bindMugiWatching`. **Its server part is on branch `friends/privacy` (phone
-     repo, 111 tests + type check pass) and is NOT live: the tab shows an error until it's pushed to `friends-deploy`. Ask the owner first.**
+     Privacy tab: `fenrir/social/MugiPrivacyUi.kt`, reporting in `bindMugiWatching`. **Its server part is live since Dec 22 (owner said yes; branch `friends/privacy`, 111 tests).**
      The phone has no Privacy page yet (needs a mockup). The Privacy Policy text should mention shared titles.
    - The test workflow has a second job that runs only MugiVerse's own unit tests.
    - **PHONE, 16th beta request (r863, published Dec 22):** Play was locked ("Playback unavailable") with only CloudStream/Aniyomi installed;
