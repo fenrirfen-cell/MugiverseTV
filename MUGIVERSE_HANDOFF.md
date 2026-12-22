@@ -126,6 +126,11 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - **Personal Audio for iPhones (they can't install the app): he picked the Safari page (Dec 22).** Plain test in the TV: `MugiListenWeb.kt` (the TV reads
      the sound itself, torrents too) + `assets/mugi_listen.html`; QR code in the "Listen on phone" card. Page tested against a stand-in TV
      (`tools/mugi-listen/`): within about 10 ms. Not tried on a real iPhone.
+   - **DEBRID AT HOME (owner-approved mockup, Dec 22; he OK'd changing the TV and the Friends server for it):** links of a debrid service
+     that's playing on another of his devices are greyed out, auto-play skips them. TV `fenrir/MugiDebridTurns.kt` (same rules and test
+     values as the phone's `features/debrid/DebridTurns.kt`; change both together). Notes: phone repo `docs/DEBRID_AT_HOME.md`. Server live:
+     branch `friends/debrid-in-use` (`6171058`, 117 tests), `POST /v1/debrid/check | playing | stopped`. Off until switched on in Settings >
+     Debrid on each device. Household only, on purpose: the services don't allow sharing with friends. Not tried on real devices by Claude.
    - **Two sessions at once (owner asked, Dec 22):** one does the TV repo, the other the phone app. The phone session works on
      `feature/friends-redesign` (same as `feature/atlas-4`), pulls first, doesn't push to the TV repo or `friends-deploy`, and asks him before new UI.
      Only one phone session at a time.

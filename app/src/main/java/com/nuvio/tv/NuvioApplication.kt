@@ -122,6 +122,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         com.nuvio.tv.fenrir.MugiOwner.init(this)
         com.nuvio.tv.fenrir.MugiPlayFrom.init(this)
         com.nuvio.tv.fenrir.MugiSharedScreen.init(this)
+        com.nuvio.tv.fenrir.MugiDebridTurns.init(this)
         registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

@@ -115,6 +115,9 @@ fun DebridSettingsContent(
     val formatterFocusRequester = remember { FocusRequester() }
     val context = LocalContext.current
     val activeResolverProvider = uiState.activeResolverProvider
+    val turnsChoice by com.nuvio.tv.fenrir.MugiDebridTurns.choice.collectAsStateWithLifecycle()
+    val turnsInUse by com.nuvio.tv.fenrir.MugiDebridTurns.inUse.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { com.nuvio.tv.fenrir.MugiDebridTurns.watch() }
 
     LaunchedEffect(uiState.serverError) {
         val error = uiState.serverError ?: return@LaunchedEffect
@@ -196,6 +199,43 @@ fun DebridSettingsContent(
                         if (!uiState.hasResolverProvider) {
                             item(key = "debrid_add_key_first") {
                                 DebridInfoText(text = stringResource(R.string.debrid_add_key_first))
+                            }
+                        }
+
+                        if (com.nuvio.tv.fenrir.MugiDebridTurns.available) {
+                            item(key = "debrid_at_home_section") {
+                                SettingsSectionLabel(text = com.nuvio.tv.fenrir.MugiDebridTurns.t("Debrid at home", "Debrid en casa"))
+                            }
+                            item(key = "debrid_at_home") {
+                                SettingsToggleRow(
+                                    title = com.nuvio.tv.fenrir.MugiDebridTurns.t("Avoid clashes", "Evitar choques"),
+                                    subtitle = com.nuvio.tv.fenrir.MugiDebridTurns.t(
+                                        "Greys out links of a service that's already playing on another of your devices. Only for you and the people you live with.",
+                                        "Apaga los enlaces de un servicio que ya se usa en otro de tus dispositivos. Solo para ti y quienes viven contigo."
+                                    ),
+                                    checked = turnsChoice.on,
+                                    onToggle = { com.nuvio.tv.fenrir.MugiDebridTurns.setChoice(turnsChoice.copy(on = !turnsChoice.on)) }
+                                )
+                            }
+                            if (turnsChoice.on) {
+                                com.nuvio.tv.fenrir.MugiDebridTurns.known(DebridProviders.all().map { it.id }.filter { uiState.apiKeyFor(it).isNotBlank() }).forEach { provider ->
+                                    item(key = "debrid_at_home_${provider.id}") {
+                                        val now = turnsInUse[provider.id]
+                                        SettingsToggleRow(
+                                            title = provider.displayName,
+                                            subtitle = when {
+                                                now?.away != null -> com.nuvio.tv.fenrir.MugiDebridTurns.t("Playing on ${now.away}", "En uso en ${now.away}")
+                                                now?.here != null -> com.nuvio.tv.fenrir.MugiDebridTurns.t("Playing on ${now.here}, on this same internet", "En uso en ${now.here}, en este mismo internet")
+                                                else -> com.nuvio.tv.fenrir.MugiDebridTurns.t("Free", "Libre")
+                                            },
+                                            checked = provider.id in turnsChoice.guarded,
+                                            onToggle = {
+                                                val g = turnsChoice.guarded
+                                                com.nuvio.tv.fenrir.MugiDebridTurns.setChoice(turnsChoice.copy(guarded = if (provider.id in g) g - provider.id else g + provider.id))
+                                            }
+                                        )
+                                    }
+                                }
                             }
                         }
 

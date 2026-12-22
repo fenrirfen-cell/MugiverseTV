@@ -48,6 +48,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -138,6 +139,7 @@ fun StreamScreen(
     onAutoPlayResolved: (StreamPlaybackInfo) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { com.nuvio.tv.fenrir.MugiDebridTurns.watch() }
     val watchProgress by viewModel.watchProgress.collectAsStateWithLifecycle()
     val resumeProgress = streamResumeProgress(watchProgress, startFromBeginning)
     val resumePositionMs = resumeProgress?.position?.takeIf { it > 0L }
@@ -1463,8 +1465,11 @@ private fun StreamCard(
         }
     }
 
+    // Debrid at home: greyed out while its service plays on another of your devices
+    val takenBy = com.nuvio.tv.fenrir.rememberDebridTakenBy(stream)
+
     Card(
-        onClick = onClick,
+        onClick = { com.nuvio.tv.fenrir.MugiDebridTurns.press(stream, takenBy, onClick) },
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -1494,6 +1499,7 @@ private fun StreamCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .alpha(if (takenBy == null) 1f else 0.42f)
                 .padding(NuvioTheme.spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
@@ -1599,6 +1605,7 @@ private fun StreamCard(
                 }
             }
         }
+        com.nuvio.tv.fenrir.DebridInUseLine(takenBy)
     }
 }
 

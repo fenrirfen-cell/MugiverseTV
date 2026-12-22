@@ -110,8 +110,10 @@ object DebridProviders {
         }
 
     fun preferredResolverService(settings: DebridSettings): DebridServiceCredential? {
-        val services = configuredResolverServices(settings)
-        if (services.isEmpty()) return null
+        val connected = configuredResolverServices(settings)
+        if (connected.isEmpty()) return null
+        // Debrid at home: a service that's playing on another device waits; the next one takes over
+        val services = connected.filter { com.nuvio.tv.fenrir.MugiDebridTurns.takenBy(it.provider.id) == null }.ifEmpty { connected }
         val preferredId = byId(settings.preferredResolverProviderId)?.id
         return services.firstOrNull { it.provider.id == preferredId } ?: services.firstOrNull()
     }

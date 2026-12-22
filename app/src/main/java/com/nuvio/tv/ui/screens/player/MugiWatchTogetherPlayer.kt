@@ -185,5 +185,17 @@ internal fun PlayerRuntimeController.bindMugiWatching() {
     }
 }
 
+/** Debrid at home: while this plays, your other devices know its debrid service is in use. */
+internal fun PlayerRuntimeController.bindMugiDebridTurns() {
+    scope.launch {
+        com.nuvio.tv.fenrir.MugiDebridTurns.hold {
+            val url = currentStreamUrl
+            val service = com.nuvio.tv.fenrir.MugiDebridTurnRules.fromText(uiState.value.currentStreamName)
+                ?: com.nuvio.tv.fenrir.MugiDebridTurnRules.fromUrl(url)
+            service?.takeIf { url.startsWith("http", ignoreCase = true) }?.let { it to currentAddonName }
+        }
+    }
+}
+
 /** Whether this player is in a Watch Together party right now (for the overlay). */
 internal fun PlayerRuntimeController.mugiWatchTogetherSession(): WatchPartySession? = attached[this]?.first

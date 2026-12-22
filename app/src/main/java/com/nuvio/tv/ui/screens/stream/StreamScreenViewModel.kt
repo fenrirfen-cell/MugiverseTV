@@ -442,6 +442,7 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     private fun loadStreams(forceRefresh: Boolean = false) {
+        com.nuvio.tv.fenrir.MugiDebridTurns.refresh()
         usenetSelectionStarted = false
         if (forceRefresh) com.nuvio.tv.core.usenet.UsenetSidecar.peek()?.cancelPrefetch(usenetPrefetchOwner)
         streamRepository.setLocalPluginSearchPaused(false)
@@ -544,7 +545,11 @@ class StreamScreenViewModel @Inject constructor(
                     autoPlayHandledForSession = true
                     resolvedAutoPlayTarget = true
                     updateUiStateIfChanged { it.copy(autoPlayStream = cachedUsenet, showDirectAutoPlayOverlay = true) }
-                } else if (cached != null && cached.nzbUrl == null) {
+                } else if (cached != null && cached.nzbUrl == null && run {
+                        // Debrid at home: its service plays on another device, so the list opens instead
+                        com.nuvio.tv.fenrir.MugiDebridTurns.freshen()
+                        com.nuvio.tv.fenrir.MugiDebridTurns.takenBy(cached.streamName, cached.url) == null
+                    }) {
                     autoPlayHandledForSession = true
                     resolvedAutoPlayTarget = true
                     val isCachedTorrent = cached.infoHash != null && cached.url.isNullOrBlank()

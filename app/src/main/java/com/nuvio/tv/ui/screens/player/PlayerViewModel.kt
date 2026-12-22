@@ -170,6 +170,7 @@ class PlayerViewModel @Inject constructor(
         controller.bindParty()
         controller.bindMugiWatchTogether() // MugiVerse Watch Together
         controller.bindMugiWatching() // MugiVerse: "watching now", only for friends you chose
+        controller.bindMugiDebridTurns() // MugiVerse: Debrid at home
     }
 
     val party: com.nuvio.tv.core.party.PartyRepository

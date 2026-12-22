@@ -26,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -111,8 +112,11 @@ internal fun StreamItem(
         }
     }
 
+    // Debrid at home: greyed out while its service plays on another of your devices
+    val takenBy = com.nuvio.tv.fenrir.rememberDebridTakenBy(stream).takeIf { !isCurrentStream }
+
     Card(
-        onClick = onClick,
+        onClick = { com.nuvio.tv.fenrir.MugiDebridTurns.press(stream, takenBy, onClick) },
         modifier = Modifier
             .fillMaxWidth()
             .then(if (focusRequester != null && requestInitialFocus) Modifier.focusRequester(focusRequester) else Modifier)
@@ -148,6 +152,7 @@ internal fun StreamItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .alpha(if (takenBy == null) 1f else 0.42f)
                 .padding(NuvioTheme.spacing.lg),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
@@ -250,6 +255,7 @@ internal fun StreamItem(
                 }
             }
         }
+        com.nuvio.tv.fenrir.DebridInUseLine(takenBy)
     }
 }
 

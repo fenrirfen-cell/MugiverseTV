@@ -122,6 +122,9 @@ object StreamAutoPlaySelector {
         bingeGroupOnly: Boolean = false
     ): Stream? {
         if (streams.isEmpty()) return null
+        // Debrid at home: never picks a link whose service is playing on another of your devices
+        @Suppress("NAME_SHADOWING")
+        val streams = streams.filter { com.nuvio.tv.fenrir.MugiDebridTurns.takenBy(it) == null }
 
         val effectiveSource = if (!AppFeaturePolicy.pluginsEnabled && source == StreamAutoPlaySource.ENABLED_PLUGINS_ONLY) {
             StreamAutoPlaySource.INSTALLED_ADDONS_ONLY
