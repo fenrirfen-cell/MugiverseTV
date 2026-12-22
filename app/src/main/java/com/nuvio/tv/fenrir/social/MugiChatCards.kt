@@ -100,7 +100,7 @@ internal fun MugiPartyChatCard(controller: CommunityController, card: TitleCard,
     var people by remember(id) { mutableStateOf<List<PublicProfile>>(emptyList()) }
     var busy by remember(id) { mutableStateOf(false) }
     val open = state == "invited" || state == "joined"
-    LaunchedEffect(title?.mediaKey) { art = title?.let { MugiAssistant.artFor(it.mediaKey) } }
+    LaunchedEffect(title?.mediaKey) { art = title?.mediaKey?.let { MugiAssistant.artFor(it) } }
     LaunchedEffect(id, open) {
         if (open && id != null) people = runCatching { controller.call { it.party(id) } }.getOrNull()?.let { p -> p.profiles.filter { it.id in p.members } }.orEmpty()
     }

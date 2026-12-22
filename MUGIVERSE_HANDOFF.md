@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r24** (joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r25** (party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
@@ -62,7 +62,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      Phone, `community/`: `share/ScreenShare.kt` (link, quality, `SoundBuffer`), `ui/ShareParts.kt` (sheet, banner, card, viewer bar);
      androidMain `share/`: `ScreenSource.kt` (capture; `PhoneSound` overwrites the microphone with playback sound), `Rtc.kt`,
      `AndroidScreenShare.kt` (+ `ScreenShareService`), `ScreenWatchActivity.kt` (floating window). Library `io.github.webrtc-sdk:android`.
-     DM and group chats only; 1 share per chat, 3 viewers. The TV doesn't draw the "screen" card yet.
+     DM and group chats only; 1 share per chat, 3 viewers.
      Plugins: Alerts row runs `FenrirPluginUpdates.updateEverything()` (app scope, progress, failures named, tap to retry).
    - **PHONE, 12th beta request (Dec 21, r859, published):** a show opened by IMDb id found nothing on a phone without a metadata add-on, and TMDB
      pages had no episodes. Fixed in `TmdbMetadataService.fetchStandaloneMeta` / `buildEpisodeVideos`.
@@ -72,7 +72,6 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      `FriendsTitles.kt` (Continue watching, TMDB search, posters), party reminders in `MugiFriendsNews.remind`.
      Server (live, `friends-deploy` at `1def234`, 105 tests pass): card kind "party" (host only), `GET /v1/parties/status`,
      and `mediaType` "series" is accepted as "tv" (parties for shows were always refused before).
-     TV: does not draw the "party" card in chats yet; add it when TV work resumes.
    - **PHONE, 10th beta request (Dec 21, r857, published):** "Add all" was cancelled when its question box
      closed; it now runs on Friends' own scope, reports what was added or failed, and messages draw above Friends
      (`MugiFriendsAndroid.addExtensions`, `FriendsToast`, `FriendsWiring.apply`). Background notifications:
@@ -110,9 +109,9 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      Not tried on real devices.
    - **Server, live since Dec 22 (owner said yes):** `friends/party-quality` (`80a6906`, 113 tests) passes on the host's quality label
      ("1080p"), so joining looks for the same quality.
-   - **TV chat cards: party invite + shared phone screen (Dec 22), mockup shown, waiting for his yes to build:** boards ChatParty / ChatScreen /
-     ScreenWatch in "MugiVerse TV: Shared screen and privacy". Party card: Join uses `MugiWatchTogether.join`. Shared screen: port the viewer side of
-     the phone's `community/share` (WebRTC library, `Rtc.kt`, viewer only); the TV never shares.
+   - **TV chat cards: party invite + shared phone screen (mockup approved and built Dec 22, TV r25), not tried on a real TV:** `MugiChatCards.kt`,
+     `MugiScreenWatchActivity.kt`, `community/share/` (watch only). The invite card shows who is in the party but not the exact minute (the server
+     doesn't tell people outside the party). The TV's chats now also reconnect when a connection dies silently (same fix as the phone).
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
