@@ -101,9 +101,9 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
        video loads. Same `party/` files in the TV (r23). Works best when both people have the new version.
      - Friends > Privacy (mockup approved): `ui/PrivacyScreen.kt`; reporting is `shareWatching` in `PlayerScreenRuntimeFriends.kt`
        (only TMDB's own title, never a file or source name; not for kids' profiles).
-   - **Server, ready but NOT live:** branch `friends/party-host-leads` (112 tests): changing "everyone controls" or the host no longer
-     throws people back to where the video last started. Ask the owner before pushing it to `friends-deploy`.
-   - **Owner's idea (Dec 22), no mockup or yes to build yet:** when the host starts, each guest's app picks the best match from
+   - **Server, live since Dec 22 (owner said yes):** branch `friends/party-host-leads` (`7c3148a`, 112 tests): changing "everyone controls" or the host no longer
+     throws people back to where the video last started.
+   - **Owner's idea (Dec 22), mockup shown (boards PickFinding / PickFound / PickNone in the phone Friends Design), waiting for his yes:** when the host starts, each guest's app picks the best match from
      the guest's OWN sources by itself (same length / quality), else shows the source list. Don't send the host's link.
      `features/streams/StreamAutoPlaySelector.kt` already picks a stream on the phone.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
