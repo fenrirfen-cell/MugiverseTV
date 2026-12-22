@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r856**, Dec 21) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r857**, Dec 21) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -48,7 +48,10 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
    - **OWNER, Dec 21 evening: don't start the TV screens yet** (phone Friends fixes first; ask before starting them).
-   - **PHONE, 10th beta request (Dec 21, check that the run went green):** "Add all" was cancelled when its question box
+   - **PHONE WATCH PARTY, WAITING FOR THE OWNER'S OK (mockup Dec 21, nothing coded):** boards "Watch Party tab" and "Start and
+     invite" (`PartyV2`, `PartyStart`) on "MugiVerse phone: Friends redesign". Replaces `PartiesPane`; the server already takes
+     `invite` and `scheduledAt` in `createParty`. New work: Continue watching and title search handed from the app to Friends.
+   - **PHONE, 10th beta request (Dec 21, r857, published):** "Add all" was cancelled when its question box
      closed; it now runs on Friends' own scope, reports what was added or failed, and messages draw above Friends
      (`MugiFriendsAndroid.addExtensions`, `FriendsToast`, `FriendsWiring.apply`). Background notifications:
      `MugiFriendsNews.kt`, WorkManager about every 15 min, counts only, no Firebase, no server change. Limit: a second message
