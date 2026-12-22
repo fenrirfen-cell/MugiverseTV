@@ -114,8 +114,8 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      doesn't tell people outside the party). The TV's chats now also reconnect when a connection dies silently (same fix as the phone).
    - **Easy TV install (Dec 22; the owner had not installed any TV build yet: "too long to type"):** newest test build always at
      https://github.com/fenrirfen-cell/MugiverseTV/releases/download/tv/MugiVerseTV.apk (also `MugiVerseTV-Espanol.apk`, `MugiVerseTV-universal.apk`).
-     From r27 test builds update themselves to newer test builds (`MUGIVERSE_TEST`, `MugiTestBuilds.kt`). The Downloader app takes a number code
-     from go.aftvnews.com for that link (has an "I'm not a robot" box); write the code here once it exists.
+     From r27 test builds update themselves to newer test builds (`MUGIVERSE_TEST`, `MugiTestBuilds.kt`). **Downloader code: 4314625**
+     (aftv.news/4314625, made by the owner Dec 22 for that link; never rename the `tv` release or its files, or the code stops working).
      When releasing for real: test builds have higher version codes (r27+) than the release line (r13), so a TV with a test build can't take
      a release until the release workflow's numbers pass it.
    - **Personal Audio (Phase 4), owner wants it next, after the TV install works:** Bluetooth headphones only (he has no wired ones): the phone plays its
