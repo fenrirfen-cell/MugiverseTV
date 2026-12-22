@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r860**, Dec 21) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r861**, Dec 21) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -48,15 +48,16 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
    - **OWNER, Dec 21 evening: don't start the TV screens yet** (phone Friends fixes first; ask before starting them).
-   - **PHONE PARTY BUTTONS IN THE PLAYER: approved and built Dec 21 (14th beta request; check that the run went green).**
+   - **PHONE PARTY BUTTONS IN THE PLAYER: approved and built Dec 21 (14th beta request, r861, published).**
      `PartyOverlay.kt`; shown with the player's controls through `RenderFriends(controlsVisible)`; chat opens the party's chat.
    - **PHONE, 13th beta request (Dec 21, r860, published):** `Refresh.kt` (pull to refresh, reads again when the app
      comes back on screen), refresh button back in chats, dead live connections are dropped after 60 s of silence, chats re-read
      every 25 s, and a notice when an invitation card can't be posted.
-   - **SCREEN SHARING, WAITING FOR THE OWNER'S OK (mockup Dec 21, nothing coded):** boards `ShareStart`, `ShareLive`,
+   - **SCREEN SHARING: owner likes the mockup (Dec 21), nothing coded; waiting for the go-ahead and the relay key:** boards `ShareStart`, `ShareLive`,
      `ShareCard`, `ShareWatch`. Plan: MediaProjection (foreground service; sound needs Android 10+ and the microphone permission) and
      WebRTC, signalling through the Friends server, Cloudflare Realtime TURN/SFU as relay (first 1,000 GB a month free, shared;
      needs a Realtime key made in the owner's Cloudflare account and stored as a GitHub/Worker secret). Friends only, 1 to 3 viewers.
+     Leaving the app: the sharer keeps sharing, with a notification that has Stop; the viewer gets a small floating window.
    - **PHONE, 12th beta request (Dec 21, r859, published):** a show opened by IMDb id found nothing on a phone without a metadata add-on, and TMDB
      pages had no episodes. Fixed in `TmdbMetadataService.fetchStandaloneMeta` / `buildEpisodeVideos`.
      Check the TV (Nuvio base) for the same gap when a party is joined there.
