@@ -130,5 +130,37 @@ internal fun PlayerRuntimeController.unbindMugiWatchTogether() {
     MugiWatchTogether.attachedSession.value = null
 }
 
+/**
+ * "What you're watching now" (Privacy, off for everyone by default): says the title to the Friends server every few
+ * minutes while it plays, and only when someone may see it. Never adult titles (or ones that can't be checked), Safe
+ * Browse profiles or Shared screen; never the source.
+ */
+internal fun PlayerRuntimeController.bindMugiWatching() {
+    if (!com.nuvio.tv.fenrir.social.MugiSocial.configured) return
+    val controller = com.nuvio.tv.fenrir.social.MugiSocial.controller(context)
+    scope.launch {
+        var said = false
+        try {
+            while (true) {
+                kotlinx.coroutines.delay(if (said) 4 * 60_000L else 45_000L)
+                val quiet = com.nuvio.tv.fenrir.MugiSharedScreen.noSave() || com.nuvio.tv.fenrir.MugiSharedScreen.state.value.on ||
+                    com.nuvio.tv.fenrir.MugiOwner.safe() != com.nuvio.tv.fenrir.MugiOwner.Safe.OFF ||
+                    controller.state.value !is com.mugiverse.community.state.CommunityState.Ready
+                if (quiet || !hasActivePlayIntent()) continue
+                val (key, adult) = MugiWatchTogether.catalogFor(contentId, contentType)
+                val name = (contentName ?: title).trim()
+                if (key == null || adult != false || name.isEmpty()) continue
+                val shared = runCatching { controller.call { it.setWatching(key, if (contentType == "movie") "movie" else "tv", name.take(120)) } }
+                    .getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; null }
+                said = shared == true
+                // nobody may see it, or the server said no: look again much later
+                if (shared != true) kotlinx.coroutines.delay(10 * 60_000L)
+            }
+        } finally {
+            if (said) com.nuvio.tv.fenrir.social.MugiSocial.stoppedWatching()
+        }
+    }
+}
+
 /** Whether this player is in a Watch Together party right now (for the overlay). */
 internal fun PlayerRuntimeController.mugiWatchTogetherSession(): WatchPartySession? = attached[this]?.first

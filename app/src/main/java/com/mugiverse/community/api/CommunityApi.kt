@@ -132,6 +132,17 @@ class CommunityApi(baseUrl: String, private val http: HttpClient) {
         call(HttpMethod.Post, "/v1/friends/requests/${seg(id)}/${if (accept) "accept" else "decline"}", obj {}, FriendStatus.serializer()).status
     suspend fun cancelFriendRequest(id: String) { call(HttpMethod.Delete, "/v1/friends/requests/${seg(id)}", out = Ok.serializer()) }
     suspend fun removeFriend(publicId: String) { call(HttpMethod.Delete, "/v1/friends/${seg(publicId)}", out = Ok.serializer()) }
+    /** Who can see what you watch, and who can invite you. */
+    suspend fun privacy(): com.mugiverse.community.model.PrivacySettings = call(HttpMethod.Get, "/v1/me/privacy", out = com.mugiverse.community.model.PrivacySettings.serializer())
+    suspend fun setPrivacy(what: String, who: String, chosen: List<String>? = null): com.mugiverse.community.model.PrivacySettings =
+        call(HttpMethod.Put, "/v1/me/privacy", obj {
+            put("what", what); put("who", who)
+            if (chosen != null) put("chosen", kotlinx.serialization.json.JsonArray(chosen.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+        }, com.mugiverse.community.model.PrivacySettings.serializer())
+    /** What's on, for the friends you share it with; the answer says whether anyone may see it. */
+    suspend fun setWatching(mediaKey: String, mediaType: String, title: String): Boolean =
+        call(HttpMethod.Put, "/v1/me/watching", obj { put("mediaKey", mediaKey); put("mediaType", mediaType); put("title", title) }, com.mugiverse.community.model.WatchingShared.serializer()).shared
+    suspend fun stopWatching() { call(HttpMethod.Put, "/v1/me/watching", obj { put("stop", true) }, com.mugiverse.community.model.WatchingShared.serializer()) }
     suspend fun setPresence(visible: Boolean): Boolean = call(HttpMethod.Put, "/v1/me/presence", obj { put("visible", visible) }, Presence.serializer()).showActivity
     // Linked devices (TVs). The phone confirms a TV's code; the TV then signs in with its own key.
     suspend fun previewLink(code: String): LinkPreview = call(HttpMethod.Post, "/v1/link/preview", obj { put("code", code) }, LinkPreview.serializer())

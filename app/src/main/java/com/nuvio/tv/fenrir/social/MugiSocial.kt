@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.launch
 
 /**
  * MugiVerse Social on TV (Phase 3): the phone's Friends core (com.mugiverse.community, copied as is) with a TV host.
@@ -47,6 +48,12 @@ object MugiSocial {
             controllerRef = c
             return c
         }
+    }
+
+    /** The player closed: friends stop seeing the title right away (it would also end by itself in ten minutes). */
+    fun stoppedWatching() {
+        val c = controllerRef ?: return
+        scope.launch { runCatching { c.call { it.stopWatching() } } }
     }
 
     /** "tmdb:movie:603" / "tmdb:tv:1399" / "anilist:21" → a Nuvio title page id and type. */

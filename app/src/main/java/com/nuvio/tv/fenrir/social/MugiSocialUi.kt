@@ -144,7 +144,7 @@ private fun Pill(text: String, primary: Boolean = false, selected: Boolean = fal
 private val avatarColors = listOf(0xFF903BDD, 0xFF2B5A7A, 0xFF7A4E2B, 0xFF2B7A5A, 0xFF7A2B5A, 0xFF5A2B7A, 0xFF2B4E7A, 0xFF7A6B2B)
 
 @Composable
-private fun Avatar(name: String, avatar: String, size: Int = 40) {
+internal fun Avatar(name: String, avatar: String, size: Int = 40) {
     val color = Color(avatarColors[(avatar.hashCode() and 0x7fffffff) % avatarColors.size])
     Box(Modifier.size(size.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
         Text(name.take(1).uppercase(), fontSize = (size * 0.42f).sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -284,7 +284,7 @@ private fun LinkTv(controller: CommunityController) {
 
 // ------------------------------------------------------------------ 2 · Social home
 
-private enum class Tab { HOME, CHATS, FRIENDS, SETTINGS }
+private enum class Tab { HOME, CHATS, FRIENDS, PRIVACY, SETTINGS }
 
 @Composable
 private fun SocialHome(controller: CommunityController, me: Me, reactions: List<String>) {
@@ -299,7 +299,7 @@ private fun SocialHome(controller: CommunityController, me: Me, reactions: List<
             Text(t("Social", "Social"), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Text, modifier = Modifier.padding(end = 20.dp))
             Tab.entries.forEach { tb ->
                 Pill(
-                    when (tb) { Tab.HOME -> t("Home", "Inicio"); Tab.CHATS -> t("Chats", "Chats"); Tab.FRIENDS -> t("Friends", "Amigos"); Tab.SETTINGS -> t("Settings", "Ajustes") },
+                    when (tb) { Tab.HOME -> t("Home", "Inicio"); Tab.CHATS -> t("Chats", "Chats"); Tab.FRIENDS -> t("Friends", "Amigos"); Tab.PRIVACY -> t("Privacy", "Privacidad"); Tab.SETTINGS -> t("Settings", "Ajustes") },
                     selected = tab == tb,
                 ) { tab = tb }
             }
@@ -309,6 +309,7 @@ private fun SocialHome(controller: CommunityController, me: Me, reactions: List<
             Tab.HOME -> HomeTab(controller) { openChat = it }
             Tab.CHATS -> ChatsList(controller, Modifier.fillMaxSize()) { openChat = it }
             Tab.FRIENDS -> FriendsTab(controller)
+            Tab.PRIVACY -> MugiPrivacyTab(controller, me)
             Tab.SETTINGS -> SettingsTab(controller, me)
         }
     }
@@ -375,11 +376,13 @@ private fun FriendLine(f: Friend) {
         Spacer(Modifier.width(12.dp))
         Column {
             Text(f.handle, fontSize = 16.sp, color = MugiDesign.Text)
-            if (f.activeRecently) Row(verticalAlignment = Alignment.CenterVertically) {
+            val now = f.watching
+            if (now != null || f.activeRecently) Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(7.dp).background(MugiDesign.Success, CircleShape))
                 Spacer(Modifier.width(6.dp))
-                Text(t("Active recently", "Activo hace poco"), fontSize = 12.sp, color = MugiDesign.Muted)
+                Text(if (now != null) t("Watching ", "Viendo ") + now.title else t("Active recently", "Activo hace poco"), fontSize = 12.sp, color = MugiDesign.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (f.lately.isNotEmpty()) Text(t("Lately: ", "Últimamente: ") + f.lately.joinToString(", ") { it.title }, fontSize = 12.sp, color = MugiDesign.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -637,12 +640,9 @@ private fun FriendsTab(controller: CommunityController) {
 @Composable
 private fun SettingsTab(controller: CommunityController, me: Me) {
     val scope = rememberCoroutineScope()
-    var data by remember { mutableStateOf<FriendsOverview?>(null) }
     var thisDevice by remember { mutableStateOf<String?>(null) }
     var label by remember { mutableStateOf<String?>(null) }
-    var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) {
-        data = runCatching { controller.call { it.friends() } }.getOrNull()
+    LaunchedEffect(Unit) {
         runCatching { controller.call { it.devices() } }.getOrNull()?.let { d ->
             thisDevice = d.thisDevice
             label = d.devices.firstOrNull { it.current }?.label
@@ -655,17 +655,6 @@ private fun SettingsTab(controller: CommunityController, me: Me) {
             Column(Modifier.weight(1f)) {
                 Text(me.handle, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Text)
                 Text(t("This TV: ", "Esta TV: ") + (label ?: "—"), fontSize = 13.sp, color = MugiDesign.Muted)
-            }
-        }
-        data?.let { d ->
-            Row(Modifier.fillMaxWidth().mugiGlass(RoundedCornerShape(18.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(t("Show when I'm active", "Mostrar cuando estoy activo"), fontSize = 16.sp, color = MugiDesign.Text)
-                    Text(t("Friends see only \"active recently\". Same switch as on your phone.", "Tus amigos solo ven \"activo hace poco\". Es el mismo ajuste del teléfono."), fontSize = 13.sp, color = MugiDesign.Muted)
-                }
-                Pill(if (d.showActivity) t("On", "Sí") else t("Off", "No"), selected = d.showActivity) {
-                    scope.launch { runCatching { controller.call { it.setPresence(!d.showActivity) } }; reload++ }
-                }
             }
         }
         Text(t("Reporting, groups, Story Rooms and your recovery phrase are on your phone.", "Reportes, grupos, salas y tu frase de recuperación están en tu teléfono."), fontSize = 13.sp, color = MugiDesign.Muted)

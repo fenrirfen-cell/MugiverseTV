@@ -169,6 +169,7 @@ class PlayerViewModel @Inject constructor(
         com.nuvio.tv.fenrir.MugiSharedScreen.onPlaybackStarting()
         controller.bindParty()
         controller.bindMugiWatchTogether() // MugiVerse Watch Together
+        controller.bindMugiWatching() // MugiVerse: "watching now", only for friends you chose
     }
 
     val party: com.nuvio.tv.core.party.PartyRepository

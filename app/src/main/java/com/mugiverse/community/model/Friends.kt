@@ -13,7 +13,29 @@ data class Friend(
     val since: Long = 0,
     /** Only when this friend chose to show it, and only as "active recently". */
     val activeRecently: Boolean = false,
+    /** Only what this friend shares with you (their Privacy settings). */
+    val watching: SharedTitle? = null,
+    val lately: List<SharedTitle> = emptyList(),
 )
+
+/** A public catalog title a friend shares; never the source. */
+@Serializable
+data class SharedTitle(val mediaKey: String, val mediaType: String, val title: String)
+
+/** One privacy setting: "nobody", "chosen" or "friends". */
+@Serializable
+data class PrivacyWho(val who: String = "nobody", val chosen: List<String> = emptyList())
+
+@Serializable
+data class PrivacySettings(
+    val active: Boolean = false,
+    val watching: PrivacyWho = PrivacyWho(),
+    val lately: PrivacyWho = PrivacyWho(),
+    val invites: PrivacyWho = PrivacyWho("friends"),
+)
+
+@Serializable
+data class WatchingShared(val shared: Boolean = false)
 
 @Serializable
 data class FriendRequestIn(val id: String, val from: PublicProfile? = null, val at: Long = 0)
