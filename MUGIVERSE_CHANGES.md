@@ -223,3 +223,5 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   `MugiScreenWatchActivity.kt` (watch only; the TV never shares), Community copy `share/` (`ScreenShare.kt` and `Rtc.kt` same as the
   phone, `WatchSession.kt` from the phone's `ScreenWatchActivity.kt`). Hooks: AndroidManifest (activity), `app/build.gradle.kts`
   (`io.github.webrtc-sdk:android`), `proguard-rules.pro`.
+- Easy install and self-updating test builds (Dec 22): `updater/MugiTestBuilds.kt`, `UpdateRepository.kt` (`MUGIVERSE_TEST`), `app/build.gradle.kts`
+  (`-PmugiverseTest=true`), test workflow (fixed `tv` release with the newest APKs).

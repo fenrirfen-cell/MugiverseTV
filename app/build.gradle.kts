@@ -676,6 +676,12 @@ androidComponents {
             "mugiverseAppLabel",
             if (spanish) "MugiVerse TV Español" else "@string/app_name",
         )
+        // Test builds (-PmugiverseTest=true) update themselves to newer test builds, never to anything else.
+        val testBuild = project.findProperty("mugiverseTest")?.toString() == "true"
+        variant.buildConfigFields?.put(
+            "MUGIVERSE_TEST",
+            com.android.build.api.variant.BuildConfigField("boolean", testBuild.toString(), "Test build"),
+        )
         variant.buildConfigFields?.put(
             "FENRIR_TV",
             com.android.build.api.variant.BuildConfigField("boolean", "true", "Fenrir TV build"),

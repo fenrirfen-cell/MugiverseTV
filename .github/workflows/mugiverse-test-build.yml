@@ -1,6 +1,7 @@
 # MugiVerse TV test build: builds the work branch with the repo's real keys and posts the APKs as a
-# "test-mugiverse-..." pre-release. TVs never auto-update to these: the in-app updater only takes
-# "fenrirtv-" / "mugiversetv-" releases. Download the APK and install it by hand to try it.
+# "test-mugiverse-..." pre-release. Released TVs never update to these (only "fenrirtv-" / "mugiversetv-" releases);
+# a test build updates itself to newer test builds. The newest is always at releases/download/tv/MugiVerseTV.apk
+# (Spanish: MugiVerseTV-Espanol.apk), so a TV only needs one short link, once.
 name: MugiVerse TV test build
 
 on:
@@ -51,14 +52,14 @@ jobs:
 
       - name: Build MugiVerse TV
         run: |
-          ./gradlew :app:assembleFullDebug -Pdebuggable=false --stacktrace
+          ./gradlew :app:assembleFullDebug -Pdebuggable=false -PmugiverseTest=true --stacktrace
           mkdir -p out
           cp app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk out/MugiVerseTV-TEST-armeabi-v7a.apk
           cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk out/MugiVerseTV-TEST-universal.apk
 
       - name: Build MugiVerse TV Español
         run: |
-          ./gradlew :app:assembleFullDebug -Pdebuggable=false -PmugiverseSpanish=true --stacktrace
+          ./gradlew :app:assembleFullDebug -Pdebuggable=false -PmugiverseTest=true -PmugiverseSpanish=true --stacktrace
           cp app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk out/MugiVerseTV-Espanol-TEST-armeabi-v7a.apk
           cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk out/MugiVerseTV-Espanol-TEST-universal.apk
 
@@ -72,6 +73,13 @@ jobs:
           Most TVs: download **MugiVerseTV-TEST-armeabi-v7a.apk** (or the Español one). Installs over Fenrir TV / MugiVerse TV and keeps your settings."
           gh release create "$TAG" out/*.apk --prerelease --latest=false \
             --title "MugiVerse TV TEST build ${GITHUB_RUN_NUMBER}" --notes "$NOTES" --target "$GITHUB_SHA"
+          # The link that never changes (files replaced on every build).
+          cp out/MugiVerseTV-TEST-armeabi-v7a.apk MugiVerseTV.apk
+          cp out/MugiVerseTV-Espanol-TEST-armeabi-v7a.apk MugiVerseTV-Espanol.apk
+          cp out/MugiVerseTV-TEST-universal.apk MugiVerseTV-universal.apk
+          gh release view tv >/dev/null 2>&1 || gh release create tv --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "MugiVerse TV: newest test build" --notes "Always the newest test build. MugiVerseTV.apk fits most TVs; if yours refuses it, use MugiVerseTV-universal.apk."
+          gh release upload tv MugiVerseTV.apk MugiVerseTV-Espanol.apk MugiVerseTV-universal.apk --clobber
           # Keep only the 3 newest test builds.
           gh release list --limit 100 --json tagName --jq '.[] | select(.tagName|startswith("test-mugiverse-")) | .tagName' \
             | tail -n +4 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done

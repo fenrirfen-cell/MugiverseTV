@@ -24,10 +24,15 @@ class UpdateRepository @Inject constructor(
             if (BuildConfig.FENRIR_TV) {
                 val response = gitHubReleaseApi.getReleases(owner = owner, repo = repo)
                 if (!response.isSuccessful) error("GitHub API error: ${response.code()}")
-                val (dto, asset) = response.body().orEmpty()
-                    .filter { !it.draft && com.nuvio.tv.fenrir.SpanishApp.isOwnRelease(it.tagName.orEmpty()) }
+                // Test builds follow the newest test build; everyone else only ever sees real releases.
+                val own = response.body().orEmpty().filter { !it.draft }.let { all ->
+                    if (BuildConfig.MUGIVERSE_TEST) all.mapNotNull { r -> MugiTestBuilds.number(r.tagName)?.let { n -> n to r } }.sortedByDescending { it.first }.map { it.second }
+                    else all.filter { com.nuvio.tv.fenrir.SpanishApp.isOwnRelease(it.tagName.orEmpty()) }
+                }
+                val (dto, asset) = own
                     .firstNotNullOfOrNull { release ->
-                        AbiSelector.chooseBestApkAsset(release.assets)?.let { release to it }
+                        val assets = if (BuildConfig.MUGIVERSE_TEST) release.assets.filter { MugiTestBuilds.isOwnFile(it.name, BuildConfig.MUGIVERSE_SPANISH) } else release.assets
+                        AbiSelector.chooseBestApkAsset(assets)?.let { release to it }
                     }
                     ?: throw NoEligibleUpdateException(channel)
                 val tag = dto.tagName.orEmpty()
