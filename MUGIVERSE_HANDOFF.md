@@ -47,7 +47,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      (reply from the phone); the "When" choices match the phone (Now, 1 h, 3 h, Tomorrow, 3 days).
    - Anime adult check (anilist / mal via AniList isAdult, kitsu via Kitsu nsfw; unreachable or hidden = unverified):
      **done Dec 21** — TV on this branch (r17+); phone on branch `feature/anime-adult-check` (not merged, needs a beta OK).
-   - **OWNER, Dec 21 evening: don't start the TV screens yet** (phone Friends fixes first; ask before starting them).
+   - **OWNER, Dec 21 late evening: TV work is on again** ("Ok keep going on the TV app").
    - **PHONE PARTY BUTTONS IN THE PLAYER: approved and built Dec 21 (14th beta request, r861, published).**
      `PartyOverlay.kt`; shown with the player's controls through `RenderFriends(controlsVisible)`; chat opens the party's chat.
    - **PHONE, 13th beta request (Dec 21, r860, published):** `Refresh.kt` (pull to refresh, reads again when the app
@@ -83,18 +83,19 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      chats, friends and the newest 50 messages, so chats open and close at once), `ChatTime`. Back now steps inside Friends
      (`phoneBack` in `CommunityRoot`). Quick check without an APK: `gh workflow run community-checks.yml --ref <branch>` (3 min).
      Its `FriendsTest.friendCodesFromQrTypedOrPasted` fails and isn't from this change: the test refuses 10-character codes, the app takes them.
-   - **APPROVED Dec 21, nothing coded yet (next up):** Design artifact "MugiVerse TV: Shared screen and
-     privacy" (https://claude.ai/artifact/6otUHTQ4yd4uX7s8ZmWviM), six screens. Don't build a screen he hasn't approved.
-     1–3 Shared screen: hide watched rows (Continue Watching, For you, Rediscover, Captain's Log), Social, optionally
-     Library + alerts; "Don't save what we watch"; until off / 3 hours / until tomorrow; chip in the Home header; PIN to
-     turn off (plain confirm if no PIN). Build notes: TV only, no server work; drive Social hiding with
-     `TvHost.privateContextActive` in `MugiSocial.kt` (now a fixed `false`); PIN pad exists (`MugiOwner.PinPad`); "don't
-     save" must cover watch progress, Trakt and other trackers.
-     4 Privacy tab: active / watching now / watched lately / invites → Nobody, Chosen, Friends. Only "active" exists
-     today; the rest needs new Friends-server data (default Nobody) and the same settings on the phone.
-     5 Mic ("Ask") in the player: the assistant only knows PLAY, RESUME, NEXT, LATEST; seek and subtitle/audio changes
-     during playback are new commands.
-     6 Ani-Drama banner: AniList `bannerImage` is already fetched.
+   - **THE SIX APPROVED SCREENS ARE BUILT (Dec 21 night), none tried on a real TV yet.** Design "MugiVerse TV: Shared screen and
+     privacy" (https://claude.ai/artifact/6otUHTQ4yd4uX7s8ZmWviM).
+     Shared screen: `fenrir/MugiSharedScreen.kt` (sofa button in the Home header; it was not in the mockup, tell the owner). "Don't save"
+     (`noSave()`) is checked in the player's progress/scrobble/add-on events, `TrackingScrobbleCoordinator`, `ExternalPlaybackTracker` and
+     `ServerPlayback`; a playback started in Shared screen stays unsaved to its end. Android TV's own launcher row isn't touched.
+     Player voice: `fenrir/assistant/MugiPlayerCommand.kt` (parser, unit-tested), `ui/screens/player/MugiPlayerVoice.kt` ("Ask" button).
+     Ani-Drama banner: `ui/screens/anidrama/MugiBanner.kt`; the Continue row now sits under it on the first chip only.
+     Privacy tab: `fenrir/social/MugiPrivacyUi.kt`, reporting in `bindMugiWatching`. **Its server part is on branch `friends/privacy` (phone
+     repo, 111 tests + type check pass) and is NOT live: the tab shows an error until it's pushed to `friends-deploy`. Ask the owner first.**
+     The phone has no Privacy page yet (needs a mockup). The Privacy Policy text should mention shared titles.
+   - The test workflow has a second job that runs only MugiVerse's own unit tests.
+   - **PHONE, 16th beta request (Dec 21 night):** Play was locked ("Playback unavailable") with only CloudStream/Aniyomi installed;
+     `PlaybackAvailability.kt` now counts `FenrirPlugins` hosts.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).

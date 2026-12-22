@@ -213,3 +213,7 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   start sheet (when, invite up to 7 friends, mature party). Hooks: PlayerScreen (MugiPartyLayer replaces
   MugiPartyStatusPill; Up with controls hidden opens the panel while in a party), HeroSection (button after Follow),
   MugiWatchTogetherPlayer (host's first episode sets the party episode for parties started from a title page).
+- Shared screen, player voice commands, Ani-Drama banner, Social privacy (Dec 21, mockups approved): hooks in Nuvio's files —
+  NuvioApplication (init), HomeViewModel.uiState (personal rows filtered), MainActivity (menu items), NuvioNavHost (header button,
+  Ani-Drama onPlay), PlayerRuntimeControllerPlaybackEvents, TrackingScrobbleCoordinator, ExternalPlaybackTracker and ServerPlayback
+  (`MugiSharedScreen.noSave()`), PlayerViewModel (onPlaybackStarting, bindMugiWatching), PlayerScreen (MugiPlayerVoice, MugiAskButton).
