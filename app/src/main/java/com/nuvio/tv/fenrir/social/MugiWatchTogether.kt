@@ -150,6 +150,7 @@ fun MugiPartyStatusPill(controlsVisible: Boolean, modifier: androidx.compose.ui.
         !view.connected -> if (es) "Reconectando…" else "Reconnecting…"
         view.syncStatus == com.mugiverse.community.party.SyncStatus.UnsupportedSource ->
             if (es) "Esta fuente no se puede sincronizar" else "This source can't be synced"
+        view.waitingForHost -> if (es) "Esperando el video del anfitrión" else "Waiting for the host's video"
         (view.behindMs ?: 0L) > 1500 -> (if (es) "Atrasado " else "Behind ") + "${(view.behindMs ?: 0L) / 1000}s"
         else -> when (view.syncStatus) {
             com.mugiverse.community.party.SyncStatus.InSync -> if (es) "Sincronizado" else "In sync"
@@ -159,7 +160,7 @@ fun MugiPartyStatusPill(controlsVisible: Boolean, modifier: androidx.compose.ui.
             else -> if (es) "Sincronizando…" else "Synchronizing…"
         }
     }
-    val attention = view.syncStatus != com.mugiverse.community.party.SyncStatus.InSync || !view.connected
+    val attention = view.syncStatus != com.mugiverse.community.party.SyncStatus.InSync || !view.connected || view.waitingForHost
     val recent = view.reactions.takeLast(3)
     androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = androidx.compose.ui.Alignment.End) {
         if (controlsVisible || attention) {

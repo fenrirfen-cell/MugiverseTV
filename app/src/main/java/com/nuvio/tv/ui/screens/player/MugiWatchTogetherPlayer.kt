@@ -148,7 +148,7 @@ internal fun PlayerRuntimeController.bindMugiWatching() {
                     controller.state.value !is com.mugiverse.community.state.CommunityState.Ready
                 if (quiet || !hasActivePlayIntent()) continue
                 val (key, adult) = MugiWatchTogether.catalogFor(contentId, contentType)
-                val name = (contentName ?: title).trim()
+                val name = contentName?.trim().orEmpty() // never the player title: it can be a file name
                 if (key == null || adult != false || name.isEmpty()) continue
                 val shared = runCatching { controller.call { it.setWatching(key, if (contentType == "movie") "movie" else "tv", name.take(120)) } }
                     .getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; null }

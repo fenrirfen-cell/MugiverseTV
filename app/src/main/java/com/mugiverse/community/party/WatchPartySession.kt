@@ -66,6 +66,8 @@ class WatchPartySession(
         val unsupported: Eligibility.Reason? = null,
         /** Manual timing adjustment in milliseconds (automatic sync is the default: 0). */
         val offsetMs: Long = 0L,
+        /** The host's video is loading: yours waits for it, so nobody runs ahead. */
+        val waitingForHost: Boolean = false,
         /** Recent emoji reactions (newest last), shown briefly over the video. */
         val reactions: List<PartyReaction> = emptyList(),
     ) {
@@ -76,6 +78,7 @@ class WatchPartySession(
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
     private val _view = MutableStateFlow(View())
     val view: StateFlow<View> = _view.asStateFlow()
+
 
     private val clock = PartyClock(timeSource)
     private val driver = SyncDriver()
@@ -129,7 +132,8 @@ class WatchPartySession(
         put("t", "control"); put("action", action); positionMs?.let { put("positionMs", it) }
     })
 
-    fun play(positionMs: Long? = null) = control("play", positionMs)
+    // the video keeps moving while the message travels
+    fun play(positionMs: Long? = null) = control("play", positionMs?.let { it + clock.oneWayMs })
     fun pause(positionMs: Long? = null) = control("pause", positionMs)
     fun seek(positionMs: Long) = control("seek", positionMs)
     fun startReadyCheck() = send(buildJsonObject { put("t", "ready_check") })
@@ -192,6 +196,7 @@ class WatchPartySession(
         this.player = player
         this.checked = source
         driving?.cancel()
+        if (_view.value.waitingForHost) _view.update { it.copy(waitingForHost = false) }
         driver.reset()
         driver.offsetMs = _view.value.offsetMs
         val unsupported = (eligibility as? Eligibility.Unsupported)?.reason
@@ -206,6 +211,13 @@ class WatchPartySession(
             var lastCorrection: TimeMark? = null
             var lastHeartbeat = timeSource.markNow()
             var holding = false
+            var lastAlign: TimeMark? = null
+            // how long this video takes to play again after a jump (learned from the last ones)
+            var seekLead = 0L
+            var seekStarted: TimeMark? = null
+            var seekLoaded = false
+            var hostLoadingSince: TimeMark? = null
+            var released: Pair<TimeMark, Long>? = null
             while (isActive) {
                 val state = _view.value.state
                 val p = this@WatchPartySession.player ?: break
@@ -229,15 +241,59 @@ class WatchPartySession(
                         _view.update { it.copy(unsupported = null) }
                         lastStatus = null
                     }
+                    val v = _view.value
+                    seekStarted?.let { mark ->
+                        val took = mark.elapsedNow().inWholeMilliseconds
+                        if (snapshot.isLoading) seekLoaded = true
+                        else if (seekLoaded || took > 1_000L) {
+                            val cost = if (seekLoaded) took.coerceAtMost(PartySync.MAX_SEEK_LEAD_MS) else 0L
+                            seekLead = if (seekLead == 0L) cost else (seekLead + cost) / 2
+                            seekStarted = null
+                        }
+                    }
+                    // The host's video is loading: wait for it (20 s at most), then carry on from where the host is.
+                    val hostLoading = !v.isHost && state.playing && !driver.behind && v.presence.firstOrNull { it.id == state.host }?.status == "buffering"
+                    if (hostLoading) {
+                        val since = hostLoadingSince ?: timeSource.markNow().also { hostLoadingSince = it }
+                        val waited = since.elapsedNow().inWholeMilliseconds
+                        if (waited in 700L..20_000L) {
+                            if (!v.waitingForHost) {
+                                p.apply(PlayerCommand.Pause)
+                                _view.update { it.copy(waitingForHost = true) }
+                            }
+                            delay(TICK_MS)
+                            continue
+                        }
+                    } else hostLoadingSince = null
+                    if (v.waitingForHost) {
+                        // the host says where the party is now right after loading: give that a moment to arrive
+                        val r = released ?: (timeSource.markNow() to state.seq).also { released = it }
+                        if (state.seq == r.second && r.first.elapsedNow().inWholeMilliseconds < 1_000L) {
+                            delay(TICK_MS / 2)
+                            continue
+                        }
+                        released = null
+                        _view.update { it.copy(waitingForHost = false) }
+                        driver.rejoin()
+                    }
                     val now = serverNow()
                     val sinceCorrection = lastCorrection?.elapsedNow()?.inWholeMilliseconds
-                    val commands = driver.step(state, snapshot, now, lastSeek?.elapsedNow()?.inWholeMilliseconds, sinceCorrection)
+                    val commands = driver.step(state, snapshot, now, lastSeek?.elapsedNow()?.inWholeMilliseconds, sinceCorrection, leads = v.isHost, mine = state.by != null && state.by == v.you, seekLeadMs = seekLead)
+                    val align = driver.alignTo
+                    if (align != null && lastAlign.let { it == null || it.elapsedNow().inWholeMilliseconds >= 3_000L }) {
+                        lastAlign = timeSource.markNow()
+                        seek(align + clock.oneWayMs)
+                    }
                     if (sinceCorrection == null || sinceCorrection >= PartySync.CORRECTION_INTERVAL_MS) lastCorrection = timeSource.markNow()
                     for (c in commands) {
                         p.apply(c)
                         if (c is PlayerCommand.SeekTo) {
                             lastSeek = timeSource.markNow()
                             lastSeekMark = lastSeek
+                            if (state.playing) {
+                                seekStarted = lastSeek
+                                seekLoaded = false
+                            }
                         }
                     }
                     val status = syncStatusFor(snapshot, state)

@@ -106,6 +106,7 @@ private fun Avatar(handle: String, seed: String, size: Int = 30) {
 private fun statusText(v: WatchPartySession.View): Pair<String, Color> = when {
     v.ended -> t("Party ended", "La fiesta terminó") to MugiDesign.Muted
     !v.connected -> t("Reconnecting…", "Reconectando…") to MugiDesign.Gold
+    v.waitingForHost -> t("Waiting for the host's video", "Esperando el video del anfitrión") to MugiDesign.Gold
     (v.behindMs ?: 0L) > 1500 -> t("Behind ${(v.behindMs ?: 0L) / 1000} s", "Atrasado ${(v.behindMs ?: 0L) / 1000} s") to MugiDesign.Gold
     v.state?.hostAway == true -> t("Host disconnected", "El anfitrión se desconectó") to MugiDesign.Gold
     else -> when (v.syncStatus) {
@@ -140,7 +141,7 @@ fun MugiPartyLayer(controlsVisible: Boolean, pillTop: Dp, modifier: Modifier = M
     Box(modifier.fillMaxSize()) {
         // Pill: always while something needs attention, else while the controls show.
         val (text, dot) = statusText(view)
-        val attention = view.syncStatus != SyncStatus.InSync || !view.connected || (view.behindMs ?: 0L) > 1500
+        val attention = view.syncStatus != SyncStatus.InSync || !view.connected || view.waitingForHost || (view.behindMs ?: 0L) > 1500
         if (controlsVisible || attention) {
             Column(Modifier.align(Alignment.TopEnd).padding(end = 28.dp, top = pillTop), horizontalAlignment = Alignment.End) {
                 Row(
