@@ -144,7 +144,10 @@ private fun Pill(text: String, primary: Boolean = false, selected: Boolean = fal
 private val avatarColors = listOf(0xFF903BDD, 0xFF2B5A7A, 0xFF7A4E2B, 0xFF2B7A5A, 0xFF7A2B5A, 0xFF5A2B7A, 0xFF2B4E7A, 0xFF7A6B2B)
 
 @Composable
-internal fun Avatar(name: String, avatar: String, size: Int = 40) {
+internal fun SocialAvatar(name: String, avatar: String, size: Int = 40) = Avatar(name, avatar, size)
+
+@Composable
+private fun Avatar(name: String, avatar: String, size: Int = 40) {
     val color = Color(avatarColors[(avatar.hashCode() and 0x7fffffff) % avatarColors.size])
     Box(Modifier.size(size.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
         Text(name.take(1).uppercase(), fontSize = (size * 0.42f).sp, fontWeight = FontWeight.Bold, color = Color.White)

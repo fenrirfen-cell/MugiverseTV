@@ -110,7 +110,7 @@ internal fun MugiPrivacyTab(controller: CommunityController, me: Me) {
         Column(Modifier.width(236.dp).mugiGlass(RoundedCornerShape(20.dp), island = true).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(t("What a friend sees", "Lo que ve un amigo"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Accent)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                Avatar(me.handle, me.avatar, 46)
+                SocialAvatar(me.handle, me.avatar, 46)
                 Column {
                     Text(me.handle, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (s.active) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -212,7 +212,7 @@ private fun ChooseFriends(friends: List<Friend>, before: List<String>, onDismiss
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f),
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Avatar(f.handle, f.avatar, 32)
+                        SocialAvatar(f.handle, f.avatar, 32)
                         Text(f.handle, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(start = 11.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (on) "✓" else "", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Accent)
                     }
