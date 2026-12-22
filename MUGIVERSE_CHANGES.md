@@ -219,3 +219,7 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   NuvioApplication (init), HomeViewModel.uiState (personal rows filtered), MainActivity (menu items), NuvioNavHost (header button,
   Ani-Drama onPlay), PlayerRuntimeControllerPlaybackEvents, TrackingScrobbleCoordinator, ExternalPlaybackTracker and ServerPlayback
   (`MugiSharedScreen.noSave()`), PlayerViewModel (onPlaybackStarting, bindMugiWatching), PlayerScreen (MugiPlayerVoice, MugiAskButton).
+- Party invitations and shared phone screens in TV chats (Dec 22, mockup approved): new `fenrir/social/MugiChatCards.kt` and
+  `MugiScreenWatchActivity.kt` (watch only; the TV never shares), Community copy `share/` (`ScreenShare.kt` and `Rtc.kt` same as the
+  phone, `WatchSession.kt` from the phone's `ScreenWatchActivity.kt`). Hooks: AndroidManifest (activity), `app/build.gradle.kts`
+  (`io.github.webrtc-sdk:android`), `proguard-rules.pro`.

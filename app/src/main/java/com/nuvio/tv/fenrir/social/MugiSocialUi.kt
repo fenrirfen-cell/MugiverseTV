@@ -483,6 +483,18 @@ private fun ChatScreen(controller: CommunityController, chat: ConversationSummar
         load()
         runCatching { controller.roomUpdates(chat.id).collect { load() } }
     }
+    // party invitations and shared screens: where they stand right now
+    var parties by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var liveShare by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(posts.toList()) {
+        while (true) {
+            val ids = posts.mapNotNull { p -> p.card?.takeIf { it.kind == "party" && p.removed == null }?.partyId }.distinct().takeLast(20)
+            if (ids.isNotEmpty()) runCatching { controller.call { it.partyStatuses(ids) } }.onSuccess { parties = it }
+            if (posts.any { it.card?.kind == "screen" && it.card.minutes == null && it.removed == null }) runCatching { controller.call { it.shareNow(chat.id) } }.onSuccess { liveShare = it?.id }
+            else liveShare = null
+            delay(20_000)
+        }
+    }
     LaunchedEffect(posts.size) { if (posts.isNotEmpty()) listState.scrollToItem(posts.size - 1) }
 
     fun send(text: String) {
@@ -510,6 +522,16 @@ private fun ChatScreen(controller: CommunityController, chat: ConversationSummar
             items(posts, key = { it.id }) { p ->
                 val mine = p.author == me.id
                 val hidden = p.spoiler.kind != "none" && p.id !in revealed
+                val card = p.card
+                if (p.removed == null && !hidden && card != null && (card.kind == "party" || card.kind == "screen")) {
+                    val name = authors.value[p.author]?.handle ?: chat.with.firstOrNull { it.id == p.author }?.handle ?: t("Your friend", "Tu amigo")
+                    val newest = p.id == posts.lastOrNull()?.id
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
+                        if (card.kind == "party") MugiPartyChatCard(controller, card, name, mine, parties[card.partyId], focus = newest) { error = errorText(it) }
+                        else MugiScreenChatCard(chat.id, card, name, mine, live = card.shareId != null && card.shareId == liveShare, focus = newest)
+                    }
+                    return@items
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                     Column(
                         Modifier.widthIn(max = 640.dp).clip(RoundedCornerShape(20.dp))

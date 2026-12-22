@@ -155,3 +155,7 @@
 # Audio Sync speech recognition uses JNI to read configuration fields by name.
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep interface com.k2fsa.sherpa.onnx.** { *; }
+
+# MugiVerse: screen sharing (its native side calls these classes by name)
+-keep class org.webrtc.** { *; }
+-dontwarn org.webrtc.**

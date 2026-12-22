@@ -628,6 +628,8 @@ dependencies {
     implementation(libs.ktor.client.okhttp)
     // MugiVerse Friends (com.mugiverse.community, copied from the phone): live chat and Watch Together sockets.
     implementation("io.ktor:ktor-client-websockets:${libs.versions.ktor.get()}")
+    // MugiVerse: watching a friend's shared phone screen (the same version as the phone app)
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
     implementation(libs.sentry.android)
 
     // Kotlinx Serialization

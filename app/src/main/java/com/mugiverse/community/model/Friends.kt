@@ -24,7 +24,9 @@ data class SharedTitle(val mediaKey: String, val mediaType: String, val title: S
 
 /** One privacy setting: "nobody", "chosen" or "friends". */
 @Serializable
-data class PrivacyWho(val who: String = "nobody", val chosen: List<String> = emptyList())
+data class PrivacyWho(val who: String = "nobody", val chosen: List<String> = emptyList()) {
+    fun allows(friendId: String?): Boolean = who == "friends" || (who == "chosen" && friendId != null && friendId in chosen)
+}
 
 @Serializable
 data class PrivacySettings(
@@ -147,7 +149,23 @@ data class TitleCard(
     val titles: List<StoryIdentity> = emptyList(),
     /** kind "extensions": a friend's extension list, packed by their app (only their app and yours can read it). */
     val pack: String? = null,
+    /** kind "party": an invitation to the sender's Watch Party; the server fills in the title and the time. */
+    val partyId: String? = null,
+    val season: Int? = null,
+    val episode: Int? = null,
+    val scheduledAt: Long? = null,
+    /** kind "screen": a screen share in this chat; [minutes] once it's over. */
+    val shareId: String? = null,
+    val sound: Boolean = false,
+    val minutes: Int? = null,
 )
+
+/** A screen share that is on right now. */
+@Serializable
+data class ShareNow(val id: String, val by: String, val sound: Boolean = false, val startedAt: Long = 0)
+
+@Serializable
+data class ShareNowAnswer(val share: ShareNow? = null)
 
 @Serializable
 data class PartyInvitation(

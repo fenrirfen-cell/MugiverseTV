@@ -14,6 +14,7 @@ import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -336,14 +337,22 @@ class CommunityController(
                     val ws = this
                     attempt = 0
                     out.send(Unit)
+                    var heard = kotlin.time.TimeSource.Monotonic.markNow()
                     val pinger = ws.launch {
                         while (isActive) {
-                            delay(45_000)
+                            delay(25_000)
+                            // The server answers every ping. Silence means the connection died without a word (the
+                            // phone slept or changed networks): drop it and connect again, or nothing new ever shows.
+                            if (heard.elapsedNow().inWholeMilliseconds > 60_000) {
+                                ws.cancel()
+                                break
+                            }
                             ws.send(Frame.Text("ping"))
                         }
                     }
                     try {
                         for (frame in ws.incoming) {
+                            heard = kotlin.time.TimeSource.Monotonic.markNow()
                             if (frame is Frame.Text && frame.readText() != "pong") out.send(Unit)
                         }
                     } finally {
@@ -351,7 +360,8 @@ class CommunityController(
                     }
                 }
             } catch (e: CancellationException) {
-                throw e
+                // only our own stop ends this; a connection dropped above just reconnects
+                if (!currentCoroutineContext().isActive) throw e
             } catch (_: Exception) {
                 // Dropped or refused: fall through to the reconnect delay.
             }
@@ -371,6 +381,24 @@ class CommunityController(
             .replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") + path
         liveClient.webSocket(urlString = url, request = { api.token?.let { header("Authorization", "Bearer $it") } }) { block() }
     }
+
+    /** A share's connection: signs in like every other call. */
+    fun shareLink(
+        roomId: String, shareId: String, host: Boolean,
+        onMessage: (com.mugiverse.community.share.ShareMessage) -> Unit,
+        onGone: (com.mugiverse.community.share.ShareLink.Gone) -> Unit,
+    ) = com.mugiverse.community.share.ShareLink(
+        roomId, shareId, host, partyOpener,
+        // also signs in again when the session ran out
+        stillOn = {
+            try {
+                call { it.shareNow(roomId) }?.id == shareId
+            } catch (e: CommunityException) {
+                if (e.status == 404 || e.status == 403) false else null
+            }
+        },
+        scope, onMessage, onGone,
+    )
 
     private val parties = mutableMapOf<String, com.mugiverse.community.party.WatchPartySession>()
     private val _activeParty = MutableStateFlow<com.mugiverse.community.party.WatchPartySession?>(null)

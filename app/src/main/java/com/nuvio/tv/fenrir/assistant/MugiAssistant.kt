@@ -266,6 +266,19 @@ object MugiAssistant {
         return fromTmdb(candidate, AssistantCommand(AssistantAction.PLAY, name, season = season, episode = episode))
     }
 
+    private val art = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** A wide picture for a public title id ("tmdb:tv:1399"), for cards in chats. */
+    suspend fun artFor(mediaKey: String): String? {
+        art[mediaKey]?.let { return it }
+        val parts = mediaKey.split(":")
+        val id = parts.getOrNull(2)?.toIntOrNull() ?: return null
+        if (parts[0] != "tmdb" || BuildConfig.TMDB_API_KEY.isBlank()) return null
+        val o = runCatching { tmdbGet(if (parts[1] == "movie") "movie/$id" else "tv/$id", emptyMap()) }.getOrNull() ?: return null
+        val path = listOf("backdrop_path", "poster_path").firstNotNullOfOrNull { k -> o.optString(k).takeIf { it.isNotBlank() && it != "null" } } ?: return null
+        return "https://image.tmdb.org/t/p/w780$path".also { art[mediaKey] = it }
+    }
+
     /** The quality a link's text says ("2160p", "1080p" …), or null. */
     fun qualityOf(text: String): String? = when {
         Regex("2160p|\\b4k\\b|\\buhd\\b", RegexOption.IGNORE_CASE).containsMatchIn(text) -> "2160p"
