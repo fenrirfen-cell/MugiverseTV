@@ -51,6 +51,8 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - **PHONE WATCH PARTY, WAITING FOR THE OWNER'S OK (mockup Dec 21, nothing coded):** boards "Watch Party tab" and "Start and
      invite" (`PartyV2`, `PartyStart`) on "MugiVerse phone: Friends redesign". Replaces `PartiesPane`; the server already takes
      `invite` and `scheduledAt` in `createParty`. New work: Continue watching and title search handed from the app to Friends.
+     Also waiting for the OK: `ChatPlus` and `ChatInvite` (invite from a chat's "+"; the invitation is a card in the chat with
+     Join). Needs a new card kind "party" on the server (`social.ts` cards, `room.ts` type), so a server deploy: ask first.
    - **PHONE, 10th beta request (Dec 21, r857, published):** "Add all" was cancelled when its question box
      closed; it now runs on Friends' own scope, reports what was added or failed, and messages draw above Friends
      (`MugiFriendsAndroid.addExtensions`, `FriendsToast`, `FriendsWiring.apply`). Background notifications:
