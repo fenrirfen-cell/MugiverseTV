@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r864**, Dec 22) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r865**, Dec 22) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r23** (Watch Together: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r24** (joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
@@ -103,9 +103,13 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
        (only TMDB's own title, never a file or source name; not for kids' profiles).
    - **Server, live since Dec 22 (owner said yes):** branch `friends/party-host-leads` (`7c3148a`, 112 tests): changing "everyone controls" or the host no longer
      throws people back to where the video last started.
-   - **Owner's idea (Dec 22), mockup shown (boards PickFinding / PickFound / PickNone in the phone Friends Design), waiting for his yes:** when the host starts, each guest's app picks the best match from
-     the guest's OWN sources by itself (same length / quality), else shows the source list. Don't send the host's link.
-     `features/streams/StreamAutoPlaySelector.kt` already picks a stream on the phone.
+   - **Joining a party picks your own best source by itself** (mockup approved Dec 22, boards PickFinding / PickFound / PickNone): PHONE r865 (18th beta
+     request), TV r24. Both use the assistant's "arm, then open the link list" path with the host's quality first. Phone: `friends/PartyJoin.kt`,
+     `joinWithOwnSource` in `MugiFriendsAndroid.kt`, `StreamDestination.kt`, `community/ui/PartyJoin.kt`, `tryAnotherLength` (switches up to 3
+     times when the server says the length differs). TV: `fenrir/social/MugiPartyJoin.kt`. Anime tracker ids still open the title page.
+     Not tried on real devices.
+   - **Server, NOT live yet:** branch `friends/party-quality` (113 tests, check green) passes on the host's quality label ("1080p"). Without it,
+     joining uses your usual quality order; length matching already works. Ask the owner before pushing it to `friends-deploy`.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
