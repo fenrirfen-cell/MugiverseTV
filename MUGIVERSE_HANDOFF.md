@@ -110,6 +110,9 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      Not tried on real devices.
    - **Server, live since Dec 22 (owner said yes):** `friends/party-quality` (`80a6906`, 113 tests) passes on the host's quality label
      ("1080p"), so joining looks for the same quality.
+   - **TV chat cards: party invite + shared phone screen (Dec 22), mockup shown, waiting for his yes to build:** boards ChatParty / ChatScreen /
+     ScreenWatch in "MugiVerse TV: Shared screen and privacy". Party card: Join uses `MugiWatchTogether.join`. Shared screen: port the viewer side of
+     the phone's `community/share` (WebRTC library, `Rtc.kt`, viewer only); the TV never shares.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
