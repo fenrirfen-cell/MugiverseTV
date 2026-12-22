@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -108,6 +109,7 @@ internal object MugiListenHost {
             server = socket
             state.value = State.Waiting(code, "${address() ?: "?"}:${socket.localPort}")
             announce(c.context, socket.localPort)
+            MugiListenWeb.start(c, address())
             launch(Dispatchers.IO) { accept(this, socket) }
             var told: String? = null
             var toldTo: Phone? = null
@@ -132,6 +134,7 @@ internal object MugiListenHost {
     fun stop() {
         if (state.value == State.Off && job == null) return
         state.value = State.Off
+        MugiListenWeb.stop()
         job?.cancel()
         job = null
         nsd?.let { (m, l) -> runCatching { m.unregisterService(l) } }
@@ -257,18 +260,27 @@ internal object MugiListenHost {
 @Composable
 internal fun MugiListenCard(modifier: Modifier = Modifier) {
     val state by MugiListenHost.state.collectAsState()
+    val page by MugiListenWeb.address.collectAsState()
+    val pageOpen by MugiListenWeb.listening.collectAsState()
     var quiet by remember { mutableStateOf(false) }
-    LaunchedEffect(state) {
+    LaunchedEffect(state, pageOpen) {
         quiet = false
-        if (state is MugiListenHost.State.Listening) { delay(6_000); quiet = true }
+        if (state is MugiListenHost.State.Listening || pageOpen) { delay(6_000); quiet = true }
     }
     val s = state
     if (s == MugiListenHost.State.Off || quiet) return
     Box(modifier.fillMaxSize().padding(36.dp), contentAlignment = Alignment.TopStart) {
         Column(Modifier.mugiGlass(RoundedCornerShape(22.dp), island = true).padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             when (s) {
-                is MugiListenHost.State.Waiting -> {
-                    Text(t("Listen on your phone (test)", "Escucha en tu teléfono (prueba)"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Glow)
+                is MugiListenHost.State.Waiting -> if (pageOpen) {
+                    Text(t("A phone is listening", "Un teléfono está escuchando"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Text)
+                } else {
+                    page?.let { address ->
+                        Text(t("iPhone, or no app: scan this", "iPhone, o sin la app: escanea esto"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Glow)
+                        Code(address)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    Text(t("Android with MugiVerse: this code", "Android con MugiVerse: este código"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Glow)
                     Text("${s.code.take(3)} ${s.code.drop(3)}", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Text)
                     Text(t("Phone: Settings, Advanced, Personal Audio test", "Teléfono: Ajustes, Avanzado, Personal Audio test"), fontSize = 14.sp, color = MugiDesign.Muted)
                     Text(s.address, fontSize = 13.sp, color = MugiDesign.Muted)
@@ -276,6 +288,17 @@ internal fun MugiListenCard(modifier: Modifier = Modifier) {
                 is MugiListenHost.State.Listening -> Text(t("${s.phone} is listening", "${s.phone} está escuchando"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Text)
                 MugiListenHost.State.Off -> Unit
             }
+        }
+    }
+}
+
+@Composable
+private fun Code(text: String) {
+    val modules = remember(text) { com.mugiverse.community.qr.qrModules(text) } ?: return
+    Box(Modifier.size(170.dp).background(Color.White, RoundedCornerShape(14.dp)).padding(12.dp)) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val cell = size.width / modules.size
+            modules.forEachIndexed { y, row -> row.forEachIndexed { x, on -> if (on) drawRect(Color.Black, androidx.compose.ui.geometry.Offset(x * cell, y * cell), androidx.compose.ui.geometry.Size(cell + 0.5f, cell + 0.5f)) } }
         }
     }
 }

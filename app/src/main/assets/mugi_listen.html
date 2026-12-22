@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0A1A"><title>MugiVerse</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(120vw 70vh at -10% -10%,#33205C 0,transparent 70%),#0F0A1A;color:#F5F7FA;font:17px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:460px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:27px;line-height:1.15;margin:0;font-weight:700}p{margin:0;color:#B9BEC9}
+.status{color:#DCAAFF;font-weight:600}
+button{font:inherit;color:inherit;border:0;border-radius:99px;min-height:54px;padding:0 22px;width:100%;background:#2A1E44;font-weight:600}
+button.main,button[aria-pressed=true]{background:#F5F7FA;color:#1A0A33}
+.list,.row{display:flex;gap:10px}.list{flex-direction:column}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#C9A7FF}
+h2{font-size:18px;margin:0 0 6px}small{color:#B9BEC9;font-size:14px}[hidden]{display:none!important}
+</style></head><body><main>
+<div><h1 id="title">MugiVerse</h1></div>
+<p id="status" class="status" role="status"></p>
+<section id="begin"><p id="intro" style="margin-bottom:18px"></p><button id="go" class="main"></button></section>
+<section id="langs" hidden><h2 id="lh"></h2><div id="list" class="list"></div></section>
+<section id="timing" hidden><h2 id="th"></h2><p id="tp"></p>
+<input id="slide" type="range" min="-300" max="800" step="10" value="0">
+<div class="row"><button id="less">−20</button><button id="more">+20</button><button id="zero"></button></div>
+<p style="margin-top:10px"><small id="off"></small></p></section>
+<p id="keep" hidden></p>
+</main><script>
+"use strict";
+const es=(navigator.language||"").startsWith("es"),t=(a,b)=>es?b:a,$=id=>document.getElementById(id);
+document.documentElement.lang=es?"es":"en";
+$("intro").textContent=t("Put your headphones on. The TV keeps the picture, and you hear the show in your language.","Ponte los audífonos. La TV pone la imagen y tú oyes el programa en tu idioma.");
+$("go").textContent=t("Start listening","Empezar a oír");$("lh").textContent=t("Your language","Tu idioma");
+$("th").textContent=t("Timing","Sincronía");$("tp").textContent=t("Voices come after the lips? Move it right. Before the lips? Move it left.","¿La voz llega después de los labios? Muévelo a la derecha. ¿Antes? A la izquierda.");
+$("zero").textContent=t("Reset","Cero");$("keep").textContent=t("Keep this page open and the screen on while you listen.","Deja esta página abierta y la pantalla encendida mientras escuchas.");
+const say=s=>{$("status").textContent=s};
+
+// ------------------------------------------------ keeping time (all in ms)
+const perf=()=>performance.now();
+/** The TV's clock seen from here: the quickest answers are the most exact. */
+const clock={s:[],add(sent,at,got){if(got<sent)return;this.s.push([got-sent,at+(got-sent)/2-got]);if(this.s.length>20)this.s.shift()},get ready(){return this.s.length>0},off(){let b=this.s[0];for(const x of this.s)if(x[0]<b[0])b=x;return b[1]}};
+/** Where the TV is: steady against small unevenness in what it says, quick when it really jumps. */
+const tv={on:false,v:1,a:[],take(m){const x=m.p-m.at*m.v;if(m.on!==this.on||m.v!==this.v||(this.a.length&&Math.abs(x-this.mid())>120)){this.a=[];this.jumped=true}
+ this.on=m.on;this.v=m.v;this.p=m.p;this.a.push(x);if(this.a.length>9)this.a.shift()},mid(){return [...this.a].sort((x,y)=>x-y)[this.a.length>>1]},
+ at(ms){return this.on?this.mid()+(ms+clock.off())*this.v:this.p}};
+let ctx=null,gain=null,early=+(store("early")||0);
+function store(k,v){try{if(v===undefined)return localStorage.getItem("mugi."+k);localStorage.setItem("mugi."+k,v)}catch(e){return null}}
+/** Sound clock against this phone's clock. The sound clock moves in steps, so the smallest gap is the true one. */
+const sound={d:[],sample(){if(ctx.currentTime>0){this.d.push(perf()-ctx.currentTime*1000);if(this.d.length>60)this.d.shift()}},ready(){return this.d.length>5},
+ /** The sound-clock second at which something is HEARD at [ms]. */
+ when(ms){return (ms-Math.min(...this.d))/1000-(ctx.outputLatency||ctx.baseLatency||0)}};
+
+// ------------------------------------------------ playing
+let q=[],playing=[],next=null; // q: pieces {p,rate,buf}; next: {p,when} where the sound goes on
+let offBy=null;
+function halt(){for(const n of playing){try{n.stop()}catch(e){}}playing=[];next=null}
+function piece(data){const h=new DataView(data),p=h.getFloat64(0,true),rate=h.getUint32(8,true),n=(data.byteLength-16)/4,pcm=new Int16Array(data,16);
+ if(!ctx||n<=0)return;const b=ctx.createBuffer(2,n,rate),l=b.getChannelData(0),r=b.getChannelData(1);
+ for(let i=0;i<n;i++){l[i]=pcm[2*i]/32768;r[i]=pcm[2*i+1]/32768}
+ q.push({p,ms:n*1000/rate,b})}
+function run(){
+ if(!ctx)return;sound.sample();
+ if(!clock.ready||!sound.ready()||!tv.a.length||ctx.state!=="running")return;
+ const now=perf();
+ if(tv.jumped){tv.jumped=false;halt()}
+ const here=tv.at(now)+early;
+ q=q.filter(c=>c.p+c.ms>here-1500);
+ if(!tv.on){if(playing.length)halt();return}
+ // when the moment p must be heard
+ const due=p=>sound.when(now+(p-here)/tv.v);
+ for(let guard=0;guard<30;guard++){
+  let at=ctx.currentTime+0.04;
+  if(next&&next.when<at-0.02)next=null; // ran dry
+  if(next&&next.when>ctx.currentTime+0.5)break;
+  const from=next?next.p:here+(at-due(here))*1000*tv.v;
+  const c=q.find(c=>c.p<=from+1&&c.p+c.ms>from+1);
+  if(!c){if(next&&next.when<ctx.currentTime)next=null;break}
+  let when=next?next.when:at,rate=tv.v;
+  if(next){const err=(when-due(from))*1000;offBy=Math.round(err); // plus: late
+   if(Math.abs(err)>60){next=null;continue}
+   if(Math.abs(err)>8)rate*=1+Math.sign(err)*(Math.abs(err)>25?0.01:0.005)}
+  else offBy=0;
+  const skip=Math.max(0,(from-c.p)/1000),long=c.ms/1000-skip;
+  const n=ctx.createBufferSource();n.buffer=c.b;n.playbackRate.value=rate;n.connect(gain);
+  if(window.__heard)window.__heard(from,when,rate,long);
+  n.start(when,skip);playing.push(n);n.onended=()=>{playing=playing.filter(x=>x!==n)};
+  next={p:c.p+c.ms,when:when+long/rate};
+ }
+}
+setInterval(run,50);
+setInterval(()=>{if(ctx&&tv.on)$("off").textContent=t("Moved by ","Movido ")+early+" ms"+(q.length?"":t(". Waiting for sound…",". Esperando el sonido…"))},500);
+
+// ------------------------------------------------ the TV
+let ws=null,over=false;
+function connect(){
+ ws=new WebSocket("ws://"+location.host+location.pathname.replace(/\/$/,"")+"/ws?l="+(navigator.language||"en").slice(0,2).toLowerCase());ws.binaryType="arraybuffer";
+ let pings=null,quick=0;
+ ws.onopen=()=>{clock.s=[];const ping=()=>{if(ws.readyState===1)ws.send(JSON.stringify({t:"ping",sent:perf()}));pings=setTimeout(ping,quick++<10?80:1000)};ping()};
+ ws.onmessage=e=>{
+  const got=perf();
+  if(typeof e.data!=="string")return piece(e.data);
+  const m=JSON.parse(e.data);
+  if(m.t==="pong")clock.add(m.sent,m.at,got);
+  else if(m.t==="s"){const was=tv.on;tv.take(m);if(ctx&&(was!==m.on||!$("status").textContent))say(m.on?t("Listening","Escuchando"):t("Paused on the TV","En pausa en la TV"))}
+  else if(m.t==="reset"){q=[];halt()}
+  else if(m.t==="title"){$("title").textContent=m.title||"MugiVerse"}
+  else if(m.t==="tracks")tracks(m.list);
+  else if(m.t==="problem")say(m.text);
+  else if(m.t==="off"){over=true;halt();say(t("Turned off on the TV. Scan the code again to go back.","Se apagó en la TV. Escanea el código otra vez."))}
+ };
+ ws.onclose=()=>{clearTimeout(pings);if(over)return;halt();tv.a=[];say(t("Lost the TV. Trying again…","Se perdió la TV. Intentando otra vez…"));setTimeout(connect,1500)};
+}
+function tracks(list){
+ $("langs").hidden=!list.length;$("list").replaceChildren(...list.map(x=>{const b=document.createElement("button");b.textContent=x.name;b.setAttribute("aria-pressed",x.on);
+  b.onclick=()=>{ws.send(JSON.stringify({t:"pick",i:x.i}));q=[];halt();say(t("Changing language…","Cambiando de idioma…"))};return b}));
+ if(list.length===1)$("lh").textContent=t("This video has only one language","Este video solo tiene un idioma");
+}
+$("go").onclick=()=>{
+ // sound that isn't cut by the iPhone's silent switch
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ const A=window.AudioContext||window.webkitAudioContext;
+ try{ctx=new A({latencyHint:"interactive",sampleRate:48000})}catch(e){ctx=new A()}
+ gain=ctx.createGain();gain.connect(ctx.destination);ctx.resume();
+ $("begin").hidden=true;$("timing").hidden=$("keep").hidden=false;say(t("Connecting…","Conectando…"));connect();
+};
+// a call or another app can stop the sound: back when you return
+const wake=()=>{if(ctx&&ctx.state!=="running")ctx.resume().then(()=>{sound.d=[];halt()})};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});document.addEventListener("touchend",wake);
+function tune(v){early=Math.max(-300,Math.min(800,v));$("slide").value=early;store("early",early);next=null;halt()}
+$("slide").value=early;$("slide").onchange=e=>tune(+e.target.value);$("less").onclick=()=>tune(early-20);$("more").onclick=()=>tune(early+20);$("zero").onclick=()=>tune(0);
+</script></body></html>
