@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r858**, Dec 21) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r860**, Dec 21) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -51,12 +51,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - **PHONE PARTY BUTTONS IN THE PLAYER, WAITING FOR THE OWNER'S OK (mockup Dec 21, nothing coded):** boards `PlayerParty`,
      `PlayerSync`, `PlayerQuiet` on "MugiVerse phone: Friends redesign". Replaces `WatchPartyOverlay` (`WatchPartyScreen.kt`),
      drawn from `RenderFriends()`; it must hide with the player's own controls (`controlsVisible`).
-   - **PHONE, 13th beta request (Dec 21, check that the run went green):** `Refresh.kt` (pull to refresh, reads again when the app
+   - **PHONE, 13th beta request (Dec 21, r860, published):** `Refresh.kt` (pull to refresh, reads again when the app
      comes back on screen), refresh button back in chats, dead live connections are dropped after 60 s of silence, chats re-read
      every 25 s, and a notice when an invitation card can't be posted.
    - **OWNER ASKED (Dec 21): Discord-style screen sharing. Answered yes, possible; nothing designed or coded.** Android capture +
      WebRTC, 1 to 3 viewers, apps like Netflix show black, needs a relay service (check free limits). Mockup first, if wanted.
-   - **PHONE, 12th beta request (Dec 21):** a show opened by IMDb id found nothing on a phone without a metadata add-on, and TMDB
+   - **PHONE, 12th beta request (Dec 21, r859, published):** a show opened by IMDb id found nothing on a phone without a metadata add-on, and TMDB
      pages had no episodes. Fixed in `TmdbMetadataService.fetchStandaloneMeta` / `buildEpisodeVideos`.
      Check the TV (Nuvio base) for the same gap when a party is joined there.
    - **PHONE WATCH PARTY + INVITE IN CHAT: approved and built Dec 21 (11th beta request, r858, published).**
