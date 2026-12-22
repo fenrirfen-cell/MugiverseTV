@@ -225,3 +225,5 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   (`io.github.webrtc-sdk:android`), `proguard-rules.pro`.
 - Easy install and self-updating test builds (Dec 22): `updater/MugiTestBuilds.kt`, `UpdateRepository.kt` (`MUGIVERSE_TEST`), `app/build.gradle.kts`
   (`-PmugiverseTest=true`), test workflow (fixed `tv` release with the newest APKs).
+- Personal Audio timing test (Dec 22, test builds only): `ui/screens/player/MugiListen.kt` (server, code card, button), Community copy
+  `audio/ListenSync.kt`. Hooks: PlayerScreen (button after Ask, card), PlayerRuntimeController.onCleared.

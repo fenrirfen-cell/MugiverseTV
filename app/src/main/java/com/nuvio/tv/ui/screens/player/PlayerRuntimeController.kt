@@ -940,6 +940,7 @@ class PlayerRuntimeController(
 
     fun onCleared() {
         unbindMugiWatchTogether() // MugiVerse
+        MugiListenHost.stop() // MugiVerse
         playerSession.close()
         stopServerPlayback()
         cancelStreamFallback()
