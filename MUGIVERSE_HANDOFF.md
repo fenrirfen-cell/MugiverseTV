@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r26** (party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r27** (easy install + self-update; r26: party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
@@ -112,6 +112,15 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
    - **TV chat cards: party invite + shared phone screen (mockup approved and built Dec 22, TV r26), not tried on a real TV:** `MugiChatCards.kt`,
      `MugiScreenWatchActivity.kt`, `community/share/` (watch only). The invite card shows who is in the party but not the exact minute (the server
      doesn't tell people outside the party). The TV's chats now also reconnect when a connection dies silently (same fix as the phone).
+   - **Easy TV install (Dec 22; the owner had not installed any TV build yet: "too long to type"):** newest test build always at
+     https://github.com/fenrirfen-cell/MugiverseTV/releases/download/tv/MugiVerseTV.apk (also `MugiVerseTV-Espanol.apk`, `MugiVerseTV-universal.apk`).
+     From r27 test builds update themselves to newer test builds (`MUGIVERSE_TEST`, `MugiTestBuilds.kt`). The Downloader app takes a number code
+     from go.aftvnews.com for that link (has an "I'm not a robot" box); write the code here once it exists.
+     When releasing for real: test builds have higher version codes (r27+) than the release line (r13), so a TV with a test build can't take
+     a release until the release workflow's numbers pass it.
+   - **Personal Audio (Phase 4), owner wants it next, after the TV install works:** Bluetooth headphones only (he has no wired ones): the phone plays its
+     own track early to make up for the Bluetooth delay, automatic guess + a slider remembered per headphones. Plain timing test first. There is
+     no zip from the first session: start fresh.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
