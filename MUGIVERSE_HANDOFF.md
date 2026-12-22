@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r863**, Dec 22) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r864**, Dec 22) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r22** (the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r23** (Watch Together: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
@@ -91,10 +91,21 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      Player voice: `fenrir/assistant/MugiPlayerCommand.kt` (parser, unit-tested), `ui/screens/player/MugiPlayerVoice.kt` ("Ask" button).
      Ani-Drama banner: `ui/screens/anidrama/MugiBanner.kt`; the Continue row now sits under it on the first chip only.
      Privacy tab: `fenrir/social/MugiPrivacyUi.kt`, reporting in `bindMugiWatching`. **Its server part is live since Dec 22 (owner said yes; branch `friends/privacy`, 111 tests).**
-     The phone has no Privacy page yet (needs a mockup). The Privacy Policy text should mention shared titles.
+     The Privacy Policy text should mention shared titles.
    - The test workflow has a second job that runs only MugiVerse's own unit tests.
    - **PHONE, 16th beta request (r863, published Dec 22):** Play was locked ("Playback unavailable") with only CloudStream/Aniyomi installed;
      `PlaybackAvailability.kt` now counts `FenrirPlugins` hosts.
+   - **PHONE, 17th beta request (r864, Dec 22), not yet tried on real phones:**
+     - Watch Party: the owner said the host lagged behind. The host now leads: `SyncDriver.step(leads = true)` never moves a host who is
+       a bit off, `alignTo` re-publishes the host's place, and everyone else waits (20 s at most, `waitingForHost`) while the host's
+       video loads. Same `party/` files in the TV (r23). Works best when both people have the new version.
+     - Friends > Privacy (mockup approved): `ui/PrivacyScreen.kt`; reporting is `shareWatching` in `PlayerScreenRuntimeFriends.kt`
+       (only TMDB's own title, never a file or source name; not for kids' profiles).
+   - **Server, ready but NOT live:** branch `friends/party-host-leads` (112 tests): changing "everyone controls" or the host no longer
+     throws people back to where the video last started. Ask the owner before pushing it to `friends-deploy`.
+   - **Owner's idea (Dec 22), no mockup or yes to build yet:** when the host starts, each guest's app picks the best match from
+     the guest's OWN sources by itself (same length / quality), else shows the source list. Don't send the host's link.
+     `features/streams/StreamAutoPlaySelector.kt` already picks a stream on the phone.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
