@@ -84,10 +84,10 @@ private fun t(en: String, sp: String) = if (es()) sp else en
 
 /** The Social screen (sidebar → Social). */
 @Composable
-fun MugiSocialScreen(onOpenTitle: (id: String, type: String) -> Unit) {
+fun MugiSocialScreen(onOpenRoute: (String) -> Unit = {}, onOpenTitle: (id: String, type: String) -> Unit) {
     val context = LocalContext.current
     MugiOwner.init(context)
-    LaunchedEffect(Unit) { MugiSocial.openTitleHandler = onOpenTitle }
+    LaunchedEffect(Unit) { MugiSocial.openTitleHandler = onOpenTitle; MugiSocial.openRouteHandler = onOpenRoute }
     Box(Modifier.fillMaxSize().background(MugiDesign.Background).mugiAmethystPage()) {
         when {
             !MugiSocial.configured -> Message(t("Social isn't set up in this build.", "Social no está disponible en esta versión."))
@@ -341,7 +341,7 @@ private fun HomeTab(controller: CommunityController, onChat: (ConversationSummar
                     Column(Modifier.weight(1f)) {
                         Text(t("WATCHING TOGETHER", "VIENDO JUNTOS"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Glow)
                         Text(partyTitle ?: t("Party", "Fiesta"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MugiDesign.Text)
-                        Text(t("Open the title, pick your link and press play: it syncs with your friends.", "Abre el título, elige tu enlace y dale play: se sincroniza con tus amigos."), fontSize = 13.sp, color = MugiDesign.Muted)
+                        Text(t("Your best link starts by itself when you join. Any other link of the title syncs too.", "Tu mejor enlace empieza solo al unirte. Cualquier otro enlace del título también se sincroniza."), fontSize = 13.sp, color = MugiDesign.Muted)
                     }
                     Pill(t("Leave", "Salir")) { MugiWatchTogether.leave(context) }
                 }

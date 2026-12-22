@@ -185,6 +185,8 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   countdown, "which one", failed card).
 - Hooks: NuvioNavHost (host + header mic), MainActivity.dispatchKeyEvent (SEARCH / VOICE_ASSIST keys),
   StreamScreenViewModel (assistant request → auto-pick with ranked links).
+- Joining a Watch Together party picks your link by itself (Dec 22): new `fenrir/social/MugiPartyJoin.kt`; hooks in StreamScreen (overlay, short pause
+  before it starts), StreamScreenViewModel (`mugiPartyJoin`, `mugiPickMyself`), NuvioNavHost (Social can open the link list).
 
 ## Phase 3: Social (Friends on TV)
 - Server (phone repo, `friends/linked-devices`, deployed): linked devices — TV code/QR, phone confirms, TV signs in

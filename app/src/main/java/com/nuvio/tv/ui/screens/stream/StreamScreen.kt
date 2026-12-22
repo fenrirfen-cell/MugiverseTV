@@ -336,6 +336,11 @@ fun StreamScreen(
         // builds a torrent:// sentinel URL downstream.
         if (playbackInfo.url != null || (playbackInfo.isTorrent && playbackInfo.infoHash != null)) {
             viewModel.awaitStreamLinkCacheSave()
+            viewModel.mugiPartyJoin?.let { join -> // MugiVerse: "Found a match" for a moment, then it starts
+                join.next = viewModel.mugiPartyFallbacks(stream)
+                join.pickedUrl = playbackInfo.url
+                kotlinx.coroutines.delay(1_500)
+            }
             routeAutoPlay(playbackInfo)
         }
     }
@@ -451,7 +456,13 @@ fun StreamScreen(
             }
         )
 
-        if (!uiState.autoPlayDecided) {
+        val mugiJoin = viewModel.mugiPartyJoin
+        if (mugiJoin != null && (!uiState.autoPlayDecided || showOverlay)) {
+            com.nuvio.tv.fenrir.social.MugiPartyJoinOverlay(
+                join = mugiJoin, title = uiState.title, season = uiState.season, episode = uiState.episode, art = uiState.backdrop ?: uiState.poster,
+                found = uiState.allStreams.size, picked = uiState.autoPlayStream, onPickMyself = { viewModel.mugiPickMyself() },
+            )
+        } else if (!uiState.autoPlayDecided) {
             LoadingOverlay(
                 visible = true,
                 backdropUrl = uiState.backdrop ?: uiState.poster,

@@ -60,6 +60,7 @@ private class MugiPartyAdapter(private val c: PlayerRuntimeController) : WatchPa
         durationMs = c.currentPlaybackDurationMs().coerceAtLeast(0L),
         speed = c._uiState.value.playbackSpeed,
         sourceKey = c.mugiSourceKey(),
+        quality = c._uiState.value.let { s -> com.nuvio.tv.fenrir.assistant.MugiAssistant.qualityOf(listOfNotNull(s.currentStreamName, s.currentStreamDescription).joinToString(" ")) },
     )
 
     override fun apply(command: PlayerCommand) {
@@ -114,6 +115,7 @@ internal fun PlayerRuntimeController.bindMugiWatchTogether() {
                     mugiLastPaused = !hasActivePlayIntent()
                     session.attachPlayer(adapter, checked)
                     MugiWatchTogether.attachedSession.value = session
+                    tryAnotherLength(session)
                     // A party started from a title page has no episode yet: the host's first episode sets it.
                     val cs = currentSeason; val ce = currentEpisode
                     if (session.view.value.isHost && session.view.value.state?.episode == null && cs != null && ce != null) session.setEpisode(cs, ce)
@@ -121,6 +123,27 @@ internal fun PlayerRuntimeController.bindMugiWatchTogether() {
                     session.updateSource(checked)
                 }
             }
+        }
+    }
+}
+
+/** Your link was picked by itself and turns out to be another cut than the host's: try the next best ones. */
+private fun PlayerRuntimeController.tryAnotherLength(session: WatchPartySession) {
+    val join = com.nuvio.tv.fenrir.social.MugiPartyJoin.forVideo(currentVideoId) ?: return
+    scope.launch {
+        while (attached[this@tryAnotherLength]?.first === session) {
+            kotlinx.coroutines.delay(2_000)
+            if (_uiState.value.isBuffering || currentPlaybackDurationMs() <= 0L || session.myVersion() != "different") continue
+            // the server hears about a new link a moment later: look twice
+            kotlinx.coroutines.delay(2_500)
+            if (session.myVersion() != "different" || _uiState.value.isBuffering) continue
+            // you picked another link yourself: that one stays
+            if (join.pickedUrl == null || _uiState.value.currentStreamUrl != join.pickedUrl) return@launch
+            val another = join.next.firstOrNull() ?: return@launch
+            join.next = join.next.drop(1)
+            switchToSourceStream(another)
+            kotlinx.coroutines.delay(8_000)
+            join.pickedUrl = _uiState.value.currentStreamUrl
         }
     }
 }

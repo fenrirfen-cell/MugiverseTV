@@ -32,6 +32,8 @@ object MugiSocial {
     @Volatile private var controllerRef: CommunityController? = null
 
     /** Opens a title page; set by the Social screen. */
+    /** Opens an app route (the link list, when a party picks your link by itself). */
+    @Volatile var openRouteHandler: ((route: String) -> Unit)? = null
     @Volatile var openTitleHandler: ((id: String, type: String) -> Unit)? = null
 
     val configured: Boolean get() = BuildConfig.MUGI_FRIENDS_SERVER_URL.isNotBlank()

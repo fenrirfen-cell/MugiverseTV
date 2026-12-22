@@ -25,6 +25,8 @@ data class PlayerSnapshot(
      * stream it opened). Never sent. Sync runs only while it matches the source that was checked.
      */
     val sourceKey: String? = null,
+    /** "1080p" and so on, when the source says so: friends' phones look for the same quality. Nothing else about the source is sent. */
+    val quality: String? = null,
 )
 
 /** What the sync engine asks the player to do. */

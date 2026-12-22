@@ -7,6 +7,8 @@ import com.nuvio.tv.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -44,6 +46,11 @@ object MugiWatchTogether {
         val session = controller.watchParty(party.id)
         partyMedia.value = party.mediaKey to session.view.value.state?.episode
         partyTitle.value = party.title
+        // the party says who hosts and which episode a moment after connecting
+        withTimeoutOrNull(5_000) { session.view.first { it.state != null && it.you != null } }
+        val now = session.view.value
+        partyMedia.value = party.mediaKey to now.state?.episode
+        if (now.state != null && !now.isHost && MugiPartyJoin.start(party, session)) return
         MugiSocial.titleFor(party.mediaKey, party.mediaType)?.let { (id, type) -> MugiSocial.openTitleHandler?.invoke(id, type) }
     }
 

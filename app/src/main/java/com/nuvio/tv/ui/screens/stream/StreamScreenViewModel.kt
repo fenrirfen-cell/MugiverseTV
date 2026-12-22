@@ -159,6 +159,8 @@ class StreamScreenViewModel @Inject constructor(
         ?: profileManager.activeProfileId.value
     /** MugiVerse: voice assistant's request for this link list (best match starts on its own). */
     private val mugiAssist = com.nuvio.tv.fenrir.assistant.MugiAssistant.consumeRequest(savedStateHandle.get<String>("videoId"))
+    /** Joining a Watch Together party: this list picks your link by itself. */
+    val mugiPartyJoin = com.nuvio.tv.fenrir.social.MugiPartyJoin.forVideo(savedStateHandle.get<String>("videoId")).takeIf { mugiAssist != null }
     private val manualSelection: Boolean = savedStateHandle.get<String>("manualSelection")
         ?.toBooleanStrictOrNull()
         ?: false
@@ -415,6 +417,21 @@ class StreamScreenViewModel @Inject constructor(
         streamBadgePresentationJob?.cancel()
         streamBadgePresentationRequestId += 1
         updateUiStateIfChanged { it.copy(isLoading = false) }
+    }
+
+    /** MugiVerse: "Pick it myself" while joining a party: stop choosing and show the list. */
+    fun mugiPickMyself() {
+        autoPlayHandledForSession = true
+        directAutoPlayFlowEnabledForSession = false
+        updateUiStateIfChanged {
+            it.copy(isDirectAutoPlayFlow = false, showDirectAutoPlayOverlay = false, autoPlayDecided = true, autoPlayStream = null, autoPlayPlaybackInfo = null, directAutoPlayMessage = null)
+        }
+    }
+
+    /** The links to try after [picked] when it turns out to be another cut than the host's. */
+    fun mugiPartyFallbacks(picked: Stream): List<Stream> {
+        val all = _uiState.value.allStreams
+        return com.nuvio.tv.fenrir.social.MugiPartyJoin.fallbacks(picked, mugiAssist?.let { com.nuvio.tv.fenrir.assistant.MugiAssistant.rank(all, it) } ?: all)
     }
 
     private fun shouldUseDirectAutoPlayFlow(

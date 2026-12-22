@@ -132,6 +132,13 @@ class WatchPartySession(
         put("t", "control"); put("action", action); positionMs?.let { put("positionMs", it) }
     })
 
+    /** Joining a party that's already playing: where to start, and what to look for. */
+    val hasPlayer: Boolean get() = player != null
+    fun positionNow(): Long? = _view.value.state?.let { PartySync.expectedPositionMs(it, serverNow()) }
+    fun hostQuality(): String? = _view.value.let { v -> v.presence.firstOrNull { it.id == v.state?.host }?.quality }
+    /** This person's video against the host's length: "same", "different" or "unknown". */
+    fun myVersion(): String = _view.value.let { v -> v.presence.firstOrNull { it.id == v.you }?.version } ?: "unknown"
+
     // the video keeps moving while the message travels
     fun play(positionMs: Long? = null) = control("play", positionMs?.let { it + clock.oneWayMs })
     fun pause(positionMs: Long? = null) = control("pause", positionMs)
@@ -328,6 +335,7 @@ class WatchPartySession(
             snapshot?.let {
                 put("positionMs", it.positionMs)
                 if (it.durationMs > 0L) put("durationMs", it.durationMs)
+                it.quality?.let { q -> put("quality", q) }
             }
         })
         return true

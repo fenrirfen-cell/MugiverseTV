@@ -1520,6 +1520,7 @@ private fun PlaybackNavHost(
         }
         rootComposable(Screen.MugiSocial.route) {
             com.nuvio.tv.fenrir.social.MugiSocialScreen(
+                onOpenRoute = { navController.navigate(it) },
                 onOpenTitle = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }
             )
         }

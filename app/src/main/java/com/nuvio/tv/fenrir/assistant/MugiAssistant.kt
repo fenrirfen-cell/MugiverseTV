@@ -255,6 +255,27 @@ object MugiAssistant {
         }.sortedByDescending { it.popularity }
     }
 
+    /** Joining a Watch Together party: this exact title / episode, looked up by its public id. */
+    suspend fun targetFor(tmdbId: Int, isMovie: Boolean, title: String, season: Int?, episode: Int?): Target? {
+        val details = runCatching { tmdbGet(if (isMovie) "movie/$tmdbId" else "tv/$tmdbId", emptyMap()) }.getOrNull()
+        fun image(key: String, size: String) = details?.optString(key)?.takeIf { it.isNotBlank() && it != "null" }?.let { "https://image.tmdb.org/t/p/$size$it" }
+        val name = details?.optString(if (isMovie) "title" else "name")?.takeIf { it.isNotBlank() } ?: title
+        val candidate = Candidate(tmdbId, isMovie, name, details?.optString(if (isMovie) "release_date" else "first_air_date")?.take(4)?.ifBlank { null },
+            image("poster_path", "w342"), image("backdrop_path", "w1280"), 0.0)
+        if (!isMovie && (season == null || episode == null)) return null
+        return fromTmdb(candidate, AssistantCommand(AssistantAction.PLAY, name, season = season, episode = episode))
+    }
+
+    /** The quality a link's text says ("2160p", "1080p" …), or null. */
+    fun qualityOf(text: String): String? = when {
+        Regex("2160p|\\b4k\\b|\\buhd\\b", RegexOption.IGNORE_CASE).containsMatchIn(text) -> "2160p"
+        Regex("1440p", RegexOption.IGNORE_CASE).containsMatchIn(text) -> "1440p"
+        Regex("1080[pi]", RegexOption.IGNORE_CASE).containsMatchIn(text) -> "1080p"
+        Regex("720p", RegexOption.IGNORE_CASE).containsMatchIn(text) -> "720p"
+        Regex("480p", RegexOption.IGNORE_CASE).containsMatchIn(text) -> "480p"
+        else -> null
+    }
+
     private suspend fun fromTmdb(cand: Candidate, c: AssistantCommand): Target? {
         val path = if (cand.isMovie) "movie/${cand.tmdbId}" else "tv/${cand.tmdbId}"
         val details = runCatching { tmdbGet(path, mapOf("append_to_response" to "external_ids")) }.getOrNull() ?: return null

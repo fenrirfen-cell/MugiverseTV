@@ -439,6 +439,8 @@ data class PartyPresence(
     val behindS: Int = 0,
     /** Compared with the host's video length on the server: "same", "different" or "unknown". */
     val version: String = "unknown",
+    /** The quality of the video ("1080p"), when known. */
+    val quality: String? = null,
 )
 
 @Serializable
