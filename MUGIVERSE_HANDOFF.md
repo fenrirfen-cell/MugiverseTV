@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r28** (Personal Audio timing test; r27: easy install + self-update; r26: party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r29** (iPhone page by QR code; r28: Personal Audio timing test; r27: easy install + self-update; r26: party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
