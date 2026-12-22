@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r862**, Dec 21) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r863**, Dec 22) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r19** (same code as r18: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r22** (the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
@@ -94,7 +94,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      repo, 111 tests + type check pass) and is NOT live: the tab shows an error until it's pushed to `friends-deploy`. Ask the owner first.**
      The phone has no Privacy page yet (needs a mockup). The Privacy Policy text should mention shared titles.
    - The test workflow has a second job that runs only MugiVerse's own unit tests.
-   - **PHONE, 16th beta request (Dec 21 night):** Play was locked ("Playback unavailable") with only CloudStream/Aniyomi installed;
+   - **PHONE, 16th beta request (r863, published Dec 22):** Play was locked ("Playback unavailable") with only CloudStream/Aniyomi installed;
      `PlaybackAvailability.kt` now counts `FenrirPlugins` hosts.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
