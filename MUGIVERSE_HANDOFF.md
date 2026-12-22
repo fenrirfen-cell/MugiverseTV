@@ -34,7 +34,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
   (`fenrir/social/MugiSocialUi.kt`), Friends core copied from the phone (`app/src/main/java/com/mugiverse/community/**`,
   non-UI, keep it in step with the phone's `community/` module), Watch Together in the TV player
   (`fenrir/social/MugiWatchTogether.kt`, `ui/screens/player/MugiWatchTogetherPlayer.kt`, status pill).
-- Latest TV test build: **r25** (party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
+- Latest TV test build: **r26** (party invites + shared phone screens in chats; r24: joining a party picks your link by itself; r23: host leads; before it r22: the six approved screens; before it r19: extensions from phone, Watch Together party screens, anime check, library versions).
 
 ## Next, in order
 1. **Phone:** beta **r855** (Dec 21) has the Friends redesign (mockup approved: Design "MugiVerse phone: Friends
@@ -109,7 +109,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      Not tried on real devices.
    - **Server, live since Dec 22 (owner said yes):** `friends/party-quality` (`80a6906`, 113 tests) passes on the host's quality label
      ("1080p"), so joining looks for the same quality.
-   - **TV chat cards: party invite + shared phone screen (mockup approved and built Dec 22, TV r25), not tried on a real TV:** `MugiChatCards.kt`,
+   - **TV chat cards: party invite + shared phone screen (mockup approved and built Dec 22, TV r26), not tried on a real TV:** `MugiChatCards.kt`,
      `MugiScreenWatchActivity.kt`, `community/share/` (watch only). The invite card shows who is in the party but not the exact minute (the server
      doesn't tell people outside the party). The TV's chats now also reconnect when a connection dies silently (same fix as the phone).
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
