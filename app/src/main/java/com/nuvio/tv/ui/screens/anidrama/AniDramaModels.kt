@@ -118,6 +118,8 @@ data class AniDramaScheduleEntry(
     val episodeLabel: String,
     val sortKey: Long,
     val genres: List<String> = emptyList(),
+    /** MugiVerse: the season, for dramas (anime counts episodes per show). */
+    val season: Int? = null,
 )
 
 data class AniDramaPage(

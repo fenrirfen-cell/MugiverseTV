@@ -998,6 +998,7 @@ internal fun PlayerRuntimeController.saveWatchProgressInternal(
     syncRemote: Boolean = true,
     naturalEnd: Boolean = false
 ) {
+    if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return // MugiVerse Shared screen
     // Another title of the disc, an extra, is not the item's progress.
     if (isPlayingDiscExtra()) return
     if (contentType.equals("cloud", ignoreCase = true)) {
@@ -1072,6 +1073,7 @@ private fun PlayerRuntimeController.saveCloudLibraryProgress(
     duration: Long,
     completed: Boolean
 ) {
+    if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return // MugiVerse Shared screen
     if (!completed && position < 1_000L) return
     val playbackContext = cloudPlaybackContext ?: return
     val file = playbackContext.fileForVideoId(currentVideoId) ?: return
@@ -1131,7 +1133,7 @@ internal fun PlayerRuntimeController.emitAddonPlayerEvent(
     action: AddonPlayerAction,
     resend: Boolean = false
 ) {
-    if (isShortPlaceholderStream()) return
+    if (isShortPlaceholderStream() || com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return
     val positionMs = currentPlaybackPositionMs() ?: 0L
     val durationMs = currentPlaybackDurationMs().takeIf { it > 0 } ?: lastKnownDuration
     val active = activeAddonPlayerEventTarget

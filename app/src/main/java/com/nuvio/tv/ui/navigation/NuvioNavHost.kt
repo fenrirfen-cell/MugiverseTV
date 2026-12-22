@@ -447,10 +447,12 @@ private fun PlaybackNavHost(
                 )
                 // MugiVerse: header alerts (new episodes of what you follow, today's reminders).
                 com.nuvio.tv.fenrir.assistant.MugiAssistantMicButton() // MugiVerse: voice assistant
-                com.nuvio.tv.fenrir.MugiAlerts.Bell(
+                val mugiShared by com.nuvio.tv.fenrir.MugiSharedScreen.state.collectAsState()
+                if (!mugiShared.hideLibrary) com.nuvio.tv.fenrir.MugiAlerts.Bell(
                     profileId = com.nuvio.tv.fenrir.MugiOwner.activeProfile(),
                     onOpen = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) }
                 )
+                com.nuvio.tv.fenrir.MugiSharedScreen.Button() // MugiVerse: hide personal things while guests watch
                 if (!fenrirAllSources.isNullOrEmpty()) {
                     com.nuvio.tv.fenrir.FenrirSourceButton(
                         sourceName = null,
@@ -1490,6 +1492,7 @@ private fun PlaybackNavHost(
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType))
                 },
                 addonRows = homeState.catalogRows,
+                onPlay = { route -> navController.navigate(route) }, // MugiVerse banner
                 onOpenCatalog = { row ->
                     navController.navigate(
                         Screen.CatalogSeeAll.createRoute(row.catalogId, row.addonId, row.rawType)

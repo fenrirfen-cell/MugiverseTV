@@ -75,3 +75,18 @@ jobs:
           # Keep only the 3 newest test builds.
           gh release list --limit 100 --json tagName --jq '.[] | select(.tagName|startswith("test-mugiverse-")) | .tagName' \
             | tail -n +4 | while read -r old; do gh release delete "$old" --yes --cleanup-tag || true; done
+
+  # Only MugiVerse's own unit tests. Apart from the build, so a broken test never holds back a test APK.
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: MugiVerse unit tests
+        run: |
+          touch local.properties local.dev.properties
+          ./gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.fenrir.*' --tests '*MugiBannerTest' --stacktrace

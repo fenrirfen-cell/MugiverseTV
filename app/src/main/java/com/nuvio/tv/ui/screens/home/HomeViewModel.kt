@@ -141,7 +141,13 @@ class HomeViewModel @Inject constructor(
 
     internal val _uiState = MutableStateFlow(HomeUiState())
     internal val shuffleHomeRefresh = MutableStateFlow(HomeShuffleRefresh())
-    val uiState: StateFlow<HomeUiState> by lazy { createShuffleHomeState() }
+    val uiState: StateFlow<HomeUiState> by lazy {
+        // MugiVerse Shared screen: personal rows leave Home here, for every layout
+        val full = createShuffleHomeState()
+        val shared = com.nuvio.tv.fenrir.MugiSharedScreen
+        kotlinx.coroutines.flow.combine(full, shared.state) { ui, s -> shared.home(ui, s) }
+            .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, shared.home(full.value, shared.state.value))
+    }
 
     fun beginShuffleHomeVisit() {
         shuffleHomeRefresh.update { it.copy(visit = it.visit + 1) }

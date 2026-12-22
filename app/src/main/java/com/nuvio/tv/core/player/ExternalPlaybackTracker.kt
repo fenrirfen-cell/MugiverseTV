@@ -328,6 +328,7 @@ class ExternalPlaybackTracker @Inject constructor(
         autoNextEnabled: Boolean? = null,
         cloudSessionToken: String? = null
     ) {
+        com.nuvio.tv.fenrir.MugiSharedScreen.onPlaybackStarting()
         // A manual stream choice supersedes any completion handoff still resolving for the
         // previous player session. Auto-launched continuations keep their handoff alive.
         if (!autoLaunch) {
@@ -1473,6 +1474,7 @@ class ExternalPlaybackTracker @Inject constructor(
         durationMs: Long?,
         explicitPercent: Float? = null
     ) {
+        if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return
         // The synthetic sequence values are only for Cloud Library auto-next. Do not create
         // Continue Watching or tracking entries for files that did not have them before.
         if (metadata.contentType.equals("cloud", ignoreCase = true)) return
@@ -1599,6 +1601,7 @@ class ExternalPlaybackTracker @Inject constructor(
         durationMs: Long?,
         completed: Boolean
     ) {
+        if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return
         if (!completed && positionMs < 1_000L) return
         val playbackContext = cloudPlaybackSessionStore.load(sessionToken) ?: return
         val file = playbackContext.fileForVideoId(metadata.videoId) ?: return

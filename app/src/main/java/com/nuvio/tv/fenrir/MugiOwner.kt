@@ -109,10 +109,15 @@ object MugiOwner {
         version.value++
     }
 
-    fun checkPin(pin: String): Boolean {
+    /** Is this the PIN? Opens nothing by itself (see [checkPin]). */
+    fun isPin(pin: String): Boolean {
         val p = prefs() ?: return false
         val salt = p.getString("pinSalt", null) ?: return false
-        val ok = p.getString("pinHash", null) == hash(pin, salt)
+        return p.getString("pinHash", null) == hash(pin, salt)
+    }
+
+    fun checkPin(pin: String): Boolean {
+        val ok = isPin(pin)
         if (ok) { unlockedFor = activeProfile() to System.currentTimeMillis(); version.value++ }
         return ok
     }

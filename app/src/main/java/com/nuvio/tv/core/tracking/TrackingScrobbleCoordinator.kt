@@ -21,6 +21,7 @@ class TrackingScrobbleCoordinator @Inject constructor(
         action: TrackingScrobbleAction,
         event: TrackingScrobbleEvent
     ): List<TrackingScrobbleFailure> {
+        if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return emptyList() // MugiVerse Shared screen
         val scrobblers = providerRegistry.connectedScrobblers()
         Log.d(
             TRACKING_SCROBBLE_DIAGNOSTIC_TAG,
@@ -45,7 +46,7 @@ class TrackingScrobbleCoordinator @Inject constructor(
     suspend fun scrobbleSeek(
         action: TrackingScrobbleAction,
         event: TrackingScrobbleEvent
-    ): List<TrackingScrobbleFailure> = dispatchSeek(
+    ): List<TrackingScrobbleFailure> = if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) emptyList() else dispatchSeek(
         scrobblers = providerRegistry.connectedScrobblers(),
         action = action,
         event = event
@@ -56,6 +57,7 @@ class TrackingScrobbleCoordinator @Inject constructor(
      * that fails here must not stop the playback, so each one is isolated.
      */
     suspend fun preparePlayback(media: TrackingMediaReference, progressPercent: Double = 0.0) {
+        if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) return
         for (scrobbler in providerRegistry.connectedScrobblers()) {
             try {
                 scrobbler.preparePlayback(media, progressPercent)

@@ -67,9 +67,14 @@ object MugiAssistant {
         data class Ready(val heard: String, val command: AssistantCommand, val target: Target) : State
         data class Choose(val heard: String, val command: AssistantCommand, val options: List<Candidate>) : State
         data class Failed(val heard: String, val message: String) : State
+        /** In the player: it was done; [message] says what. */
+        data class Done(val message: String) : State
     }
 
     val state = MutableStateFlow<State>(State.Idle)
+
+    /** Set while a video is open: does a [PlayerCommand] and answers with what happened. */
+    val player = MutableStateFlow<((PlayerCommand) -> String)?>(null)
 
     /** Set when the remote's mic/search key is pressed; the overlay listens for it. */
     val openRequests = MutableStateFlow(0)
@@ -125,8 +130,10 @@ object MugiAssistant {
             ?: return State.Failed(heard, t("I didn't catch a title. Try \"Play\" and a name.", "No entendí el título. Prueba \"Pon\" y un nombre."))
         if (command.unsupported) return State.Failed(heard, t("I can play, resume, or find the next or latest episode — not recommend yet.", "Puedo poner, continuar o buscar el siguiente o último episodio; aún no recomiendo."))
 
+        // Shared screen: the assistant doesn't know what you've watched either
+        val shared = com.nuvio.tv.fenrir.MugiSharedScreen.state.value.hideWatched
         // 1) Continue watching ("resume Petal Signal", "next episode of …")
-        if (picked == null && command.title.isNotBlank()) {
+        if (!shared && picked == null && command.title.isNotBlank()) {
             val progress = runCatching { withTimeoutOrNull(4000) { deps.progress().continueWatching.first() } }.getOrNull().orEmpty()
             val hit = bestProgress(progress, command)
             if (hit != null) {
@@ -135,7 +142,7 @@ object MugiAssistant {
         }
         // "resume" with no title: the last thing watched
         if (picked == null && command.title.isBlank() && command.action == AssistantAction.RESUME) {
-            val last = runCatching { deps.progress().continueWatching.first() }.getOrNull()?.maxByOrNull { it.lastWatched }
+            val last = (if (shared) null else runCatching { deps.progress().continueWatching.first() }.getOrNull())?.maxByOrNull { it.lastWatched }
                 ?: return State.Failed(heard, t("Nothing to resume yet.", "Aún no hay nada que continuar."))
             fromProgress(deps, last, command)?.let { return State.Ready(heard, command, it) }
         }

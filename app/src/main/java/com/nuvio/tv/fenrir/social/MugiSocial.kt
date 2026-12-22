@@ -73,7 +73,9 @@ object MugiSocial {
             profiles?.activeProfileId?.map { "tv-profile-$it" }?.stateIn(scope, SharingStarted.Eagerly, "tv-profile-${profiles.activeProfileId.value}")
                 ?: MutableStateFlow("tv-profile-1")
 
-        override val privateContextActive: StateFlow<Boolean> = MutableStateFlow(false)
+        /** Shared screen: no friends, chats, invites or pop-ups while guests are watching. */
+        override val privateContextActive: StateFlow<Boolean> = com.nuvio.tv.fenrir.MugiSharedScreen.state.map { it.hideSocial }
+            .stateIn(scope, SharingStarted.Eagerly, com.nuvio.tv.fenrir.MugiSharedScreen.state.value.hideSocial)
 
         override suspend fun confirmedProgress(mediaKey: String): ConfirmedProgress? = null
         override suspend fun publicTitle(mediaKey: String): PublicTitle? = null

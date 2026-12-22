@@ -88,6 +88,7 @@ class ServerPlayback internal constructor(
 
     fun onPlaybackSnapshot(url: String?, positionMs: Long, isPlaying: Boolean, isLoading: Boolean, isEnded: Boolean) {
         val playback = url?.let { synchronized(lock) { active[it] } } ?: return
+        if (com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) { if (isEnded) stop(url); return } // MugiVerse Shared screen
         if (isEnded) {
             playback.lastPositionMs = positionMs
             stop(url)
@@ -191,7 +192,7 @@ class ServerPlayback internal constructor(
         }
 
         fun stop() = synchronized(lock) {
-            send(ServerPlaybackEventType.STOP, lastPositionMs, isPaused = true)
+            if (!com.nuvio.tv.fenrir.MugiSharedScreen.noSave()) send(ServerPlaybackEventType.STOP, lastPositionMs, isPaused = true)
             events.close()
         }
 

@@ -119,6 +119,8 @@ private fun Panel(onNavigate: (String) -> Unit, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val state by MugiAssistant.state.collectAsState()
     var listenTick by remember { mutableIntStateOf(0) }
+    // over a video: a small bar, and commands for the video itself first
+    val player = remember { MugiAssistant.player.value }
 
     // ---- speech
     val available = remember { SpeechRecognizer.isRecognitionAvailable(context) }
@@ -133,6 +135,10 @@ private fun Panel(onNavigate: (String) -> Unit, onClose: () -> Unit) {
     fun handleHeard(heard: String) {
         if (heard.isBlank()) {
             MugiAssistant.state.value = MugiAssistant.State.Failed("", MugiAssistant.t("I didn't hear anything. Try again.", "No escuché nada. Inténtalo otra vez."))
+            return
+        }
+        if (player != null) PlayerCommandParser.parse(heard)?.let { command ->
+            MugiAssistant.state.value = MugiAssistant.State.Done(runCatching { player(command) }.getOrElse { MugiAssistant.t("Something went wrong. Try again.", "Algo falló. Inténtalo otra vez.") })
             return
         }
         MugiAssistant.state.value = MugiAssistant.State.Working(heard)
@@ -193,12 +199,20 @@ private fun Panel(onNavigate: (String) -> Unit, onClose: () -> Unit) {
 
     // ---- layout
     Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x5905030A), Color(0xE605030A)))),
+        // the video stays bright while it listens; cards still need the darker page
+        if (player != null && (state is MugiAssistant.State.Listening || state is MugiAssistant.State.Done || state is MugiAssistant.State.Idle)) Modifier.fillMaxSize()
+        else Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x5905030A), Color(0xE605030A)))),
         contentAlignment = Alignment.Center,
     ) {
         when (val s = state) {
             is MugiAssistant.State.Listening, MugiAssistant.State.Idle -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                ListeningBar((s as? MugiAssistant.State.Listening)?.words.orEmpty(), (s as? MugiAssistant.State.Listening)?.level ?: 0f)
+                if (player != null) PlayerBar(MugiAssistant.t("Listening…", "Escuchando…"), (s as? MugiAssistant.State.Listening)?.words.orEmpty().ifBlank {
+                    MugiAssistant.t("\"Go back 30 seconds\" · \"Spanish subtitles\" · \"Next episode\"", "\"Atrás 30 segundos\" · \"Subtítulos en inglés\" · \"Siguiente episodio\"")
+                }) else ListeningBar((s as? MugiAssistant.State.Listening)?.words.orEmpty(), (s as? MugiAssistant.State.Listening)?.level ?: 0f)
+            }
+            is MugiAssistant.State.Done -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                LaunchedEffect(s) { delay(1_600); onClose() }
+                PlayerBar(s.message, null)
             }
             is MugiAssistant.State.Working -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
                 ListeningBar(s.heard, 0f, working = true)
@@ -229,6 +243,25 @@ private fun Orb(level: Float, pulsing: Boolean) {
             Modifier.size(60.dp).background(Brush.radialGradient(listOf(Color(0xFFF3E6FF), MugiDesign.Accent, MugiDesign.AccentFill)), CircleShape),
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Default.Mic, contentDescription = null, tint = MugiDesign.Ink, modifier = Modifier.size(28.dp)) }
+    }
+}
+
+/** The small bar over a video, above the player's buttons. */
+@Composable
+private fun PlayerBar(title: String, text: String?) {
+    Row(
+        Modifier.padding(bottom = 176.dp).widthIn(max = 720.dp).then(with(MugiDesign) { Modifier.mugiGlass(CircleShape, island = true) })
+            .padding(start = 13.dp, end = 20.dp, top = 11.dp, bottom = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(34.dp).background(Brush.linearGradient(MugiDesign.AccentGradient), CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.Mic, contentDescription = null, tint = MugiDesign.Ink, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(13.dp))
+        Column {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MugiDesign.Text)
+            if (text != null) Text(text, fontSize = 12.sp, color = Color(0xFFC6C0D4), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

@@ -166,6 +166,7 @@ class PlayerViewModel @Inject constructor(
     )
 
     init {
+        com.nuvio.tv.fenrir.MugiSharedScreen.onPlaybackStarting()
         controller.bindParty()
         controller.bindMugiWatchTogether() // MugiVerse Watch Together
     }

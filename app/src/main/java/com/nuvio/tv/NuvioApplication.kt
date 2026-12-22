@@ -121,6 +121,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
         // MugiVerse: owner / Safe Browse and Play from need the app context early.
         com.nuvio.tv.fenrir.MugiOwner.init(this)
         com.nuvio.tv.fenrir.MugiPlayFrom.init(this)
+        com.nuvio.tv.fenrir.MugiSharedScreen.init(this)
         registerActivityLifecycleCallbacks(com.nuvio.tv.core.usenet.UsenetAppLifecycle())
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

@@ -50,14 +50,20 @@ fun AniDramaScreen(
     onOpenDetail: (itemId: String, itemType: String) -> Unit,
     addonRows: List<CatalogRow> = emptyList(),
     onOpenCatalog: ((CatalogRow) -> Unit)? = null,
+    /** MugiVerse: the link list for one episode (the banner's Play). */
+    onPlay: (route: String) -> Unit = {},
     viewModel: AniDramaViewModel = hiltViewModel(),
 ) {
     val addons by viewModel.addons.collectAsStateWithLifecycle()
-    val libraryIds by viewModel.libraryIds.collectAsStateWithLifecycle()
-    val continueItems by viewModel.continueItems.collectAsStateWithLifecycle() // MugiVerse
+    val savedIds by viewModel.libraryIds.collectAsStateWithLifecycle()
+    val startedItems by viewModel.continueItems.collectAsStateWithLifecycle() // MugiVerse
+    // MugiVerse Shared screen: nothing personal here either
+    val shared by com.nuvio.tv.fenrir.MugiSharedScreen.state.collectAsStateWithLifecycle()
+    val libraryIds = if (shared.hideLibrary) emptySet() else savedIds
+    val continueItems = if (shared.hideWatched) emptyList() else startedItems
     val mugiContext = androidx.compose.ui.platform.LocalContext.current
     var searchOpen by rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { MugiReminders.showTodayNotice(mugiContext) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!shared.hideLibrary) MugiReminders.showTodayNotice(mugiContext) }
     var regionIndex by rememberSaveable { mutableIntStateOf(0) }
     var animeChipIndex by rememberSaveable { mutableIntStateOf(0) }
     var dramaChipIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -97,6 +103,8 @@ fun AniDramaScreen(
         libraryIds = libraryIds,
         onOpenMeta = { meta -> onOpenDetail(meta.id, meta.apiType) },
         onOpenCatalog = onOpenCatalog,
+        banner = { slides -> MugiAniDramaBanner(slides, addons, onOpen = openItem, onPlay = { id, route -> MugiAniDramaOpened.remember(mugiContext, id); onPlay(route) }) },
+        continueRow = if (continueItems.isEmpty()) null else ({ MugiAniDramaContinueRow(continueItems) { onOpenDetail(it.id, it.type) } }),
     )
 
     Column(
@@ -119,7 +127,6 @@ fun AniDramaScreen(
             )
             MugiAniDramaSearchButton { searchOpen = true }
         }
-        MugiAniDramaContinueRow(continueItems) { onOpenDetail(it.id, it.type) }
         AniDramaSegmented(
             options = AniDramaRegion.entries.map { it.label },
             selectedIndex = regionIndex,
@@ -255,7 +262,10 @@ private fun AnimeOverview(
             .let { AnimeRepository.applyAudioFilter(it, audio) }
             .distinctBy { it.key }
     }
-    OverviewColumn(AniDramaRegion.Anime, extras) {
+    val slides = remember(schedule.value, audio) {
+        MugiBanner.pick(schedule.value.orEmpty().filter { AnimeRepository.applyAudioFilter(listOf(it.item), audio).isNotEmpty() })
+    }
+    OverviewColumn(AniDramaRegion.Anime, extras, slides) {
         item(key = "airing") {
             AniDramaShelf(
                 title = "Airing now",
@@ -441,7 +451,8 @@ private fun DramaOverview(
             .map { it.item.copy(caption = "Premiered ${AniDramaTime.shortDayLabel(it.dateIso)}") }
     }
 
-    OverviewColumn(region, extras) {
+    val slides = remember(schedule.value) { MugiBanner.pick(schedule.value.orEmpty()) }
+    OverviewColumn(region, extras, slides) {
         item(key = "released-week") {
             AniDramaShelf("Released this week", releasedThisWeek, onItemClick, loading = schedule.loading)
         }
@@ -639,6 +650,9 @@ internal class AniDramaExtras(
     val libraryIds: Set<String>,
     val onOpenMeta: (MetaPreview) -> Unit,
     val onOpenCatalog: ((CatalogRow) -> Unit)?,
+    /** MugiVerse: today's episodes as a big banner, and Continue under it. */
+    val banner: @Composable (List<AniDramaScheduleEntry>) -> Unit = {},
+    val continueRow: (@Composable () -> Unit)? = null,
 )
 
 /**
@@ -649,6 +663,7 @@ internal class AniDramaExtras(
 private fun OverviewColumn(
     region: AniDramaRegion,
     extras: AniDramaExtras,
+    slides: List<AniDramaScheduleEntry>,
     shelves: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val rows = remember(extras.addonRows, region) { AniDramaRows.rowsFor(region, extras.addonRows) }
@@ -657,6 +672,8 @@ private fun OverviewColumn(
         contentPadding = PaddingValues(top = 8.dp, bottom = 48.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
+        if (slides.isNotEmpty()) item(key = "mugi-banner") { extras.banner(slides) }
+        extras.continueRow?.let { row -> item(key = "mugi-continue") { row() } }
         shelves()
         if (rows.isNotEmpty()) {
             item(key = "addons-title") {

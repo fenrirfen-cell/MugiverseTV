@@ -1217,7 +1217,10 @@ open class MainActivity : ComponentActivity() {
                     val strNavLibrary = stringResource(R.string.nav_library)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
                     val strNavSettings = stringResource(R.string.nav_settings)
+                    // MugiVerse Shared screen: personal pages leave the menu
+                    val mugiShared by com.nuvio.tv.fenrir.MugiSharedScreen.state.collectAsState()
                     val drawerItems = remember(
+                        mugiShared,
                         strNavHome,
                         strNavDiscover,
                         strNavSearch,
@@ -1253,7 +1256,7 @@ open class MainActivity : ComponentActivity() {
                                     icon = Icons.Default.Radar
                                 )
                             )
-                            add(
+                            if (!mugiShared.hideWatched) add(
                                 DrawerItem(
                                     route = Screen.MugiCaptainsLog.route,
                                     label = if (mugiSpanish) "Bitácora" else "Captain's Log",
@@ -1261,7 +1264,7 @@ open class MainActivity : ComponentActivity() {
                                 )
                             )
                             // MugiVerse Social (Friends linked from the phone).
-                            if (com.nuvio.tv.fenrir.social.MugiSocial.configured) add(
+                            if (com.nuvio.tv.fenrir.social.MugiSocial.configured && !mugiShared.hideSocial) add(
                                 DrawerItem(
                                     route = Screen.MugiSocial.route,
                                     label = "Social",
@@ -1284,14 +1287,14 @@ open class MainActivity : ComponentActivity() {
                                     iconRes = R.raw.sidebar_search
                                 )
                             )
-                            add(
+                            if (!mugiShared.hideLibrary) add(
                                 DrawerItem(
                                     route = Screen.Library.route,
                                     label = strNavLibrary,
                                     iconRes = R.raw.sidebar_library
                                 )
                             )
-                            if (!hideCalendar) {
+                            if (!hideCalendar && !mugiShared.hideLibrary) {
                                 add(
                                     DrawerItem(
                                         route = Screen.Calendar.route,

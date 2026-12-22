@@ -1609,6 +1609,8 @@ fun PlayerScreen(
             com.nuvio.tv.fenrir.MugiPlayerSourceChip(uiState.currentStreamAddonName ?: uiState.currentStreamName)
         }
 
+        MugiPlayerVoice(viewModel, uiState) // MugiVerse: "go back 30 seconds", "Spanish subtitles"…
+
         // MugiVerse Watch Together: status pill, friends' reactions, ready check and the party panel (Up).
         com.nuvio.tv.fenrir.social.MugiPartyLayer(
             controlsVisible = playerControlsVisible,
@@ -3401,6 +3403,8 @@ private fun PlayerControlsOverlay(
                         onDownKey = onHideControls,
                         onFocused = onResetHideTimer
                     )
+                    // MugiVerse: ask by voice
+                    if (!uiState.showMoreDialog) MugiAskButton(progressUpTarget, onDownKey = onHideControls, onFocused = onResetHideTimer)
                 }
 
                 // Right side - Time display only

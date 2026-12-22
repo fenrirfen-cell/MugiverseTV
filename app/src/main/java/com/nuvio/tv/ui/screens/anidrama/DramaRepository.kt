@@ -338,6 +338,7 @@ internal object DramaRepository {
             ).joinToString(" · "),
             sortKey = day * 1000 + (1000 - (popularity ?: 0.0).coerceAtMost(999.0).roundToInt()),
             genres = genres.map { it.name },
+            season = episode.seasonNumber.takeIf { it > 0 },
         )
     }
 
