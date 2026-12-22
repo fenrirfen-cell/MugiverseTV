@@ -20,7 +20,7 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 | What | Repo / branch |
 |---|---|
 | TV app (this repo) | `fenrirfen-cell/MugiverseTV` (renamed from NuvioTV Dec 21; no longer a GitHub fork of Nuvio TV, still merges official Nuvio TV releases by address), work branch `mugiverse/phase0` (pushes make test pre-releases `test-mugiverse-rN`, workflow `mugiverse-test-build.yml`); release branch `fenrir-tv` |
-| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r865**, Dec 22) |
+| Phone app | `fenrirfen-cell/mugiverse`, main line `feature/atlas-4` (just a branch name, Atlas itself is paused; latest beta **r867**, Dec 22) |
 | Phone reading module (Tsundoku) | `fenrirfen-cell/tsundoku1.0.0`, branch `friends-reading` (pinned as submodule `tsundoku` in the phone repo; bump with `git update-index --cacheinfo 160000,<sha>,tsundoku`) |
 | Friends server (Cloudflare Worker) | phone repo `community-server/`; deploy = push to branch `friends-deploy` (status in branch `friends-deploy-status`). Linked devices and the extensions inbox deployed Dec 21 (104 tests pass: `cd community-server && npm test`, no install needed) |
 
@@ -123,8 +123,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      Shared rules `community/audio/ListenSync.kt` (unit-tested). The phone opens the TV's own link and plays its sound early for Bluetooth; slider
      remembered per headphones. No torrents (served inside the TV only). The link travels unencrypted on the home Wi-Fi: fix before the real version.
      Real screens need a mockup first.
-   - **Personal Audio must also work for iPhone users, who can't install the app (owner, Dec 22).** Ideas given: a page from the TV opened in Safari by QR
-     code (the TV must extract and send the sound), headphones paired straight to the TV, TestFlight (paid Apple account). Ask which one he picked.
+   - **Personal Audio for iPhones (they can't install the app): he picked the Safari page (Dec 22).** Plain test in the TV: `MugiListenWeb.kt` (the TV reads
+     the sound itself, torrents too) + `assets/mugi_listen.html`; QR code in the "Listen on phone" card. Page tested against a stand-in TV
+     (`tools/mugi-listen/`): within about 10 ms. Not tried on a real iPhone.
+   - **Two sessions at once (owner asked, Dec 22):** one does the TV repo, the other the phone app. The phone session works on
+     `feature/friends-redesign` (same as `feature/atlas-4`), pulls first, doesn't push to the TV repo or `friends-deploy`, and asks him before new UI.
+     Only one phone session at a time.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
