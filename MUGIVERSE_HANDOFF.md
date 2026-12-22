@@ -108,8 +108,8 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
      `joinWithOwnSource` in `MugiFriendsAndroid.kt`, `StreamDestination.kt`, `community/ui/PartyJoin.kt`, `tryAnotherLength` (switches up to 3
      times when the server says the length differs). TV: `fenrir/social/MugiPartyJoin.kt`. Anime tracker ids still open the title page.
      Not tried on real devices.
-   - **Server, NOT live yet:** branch `friends/party-quality` (113 tests, check green) passes on the host's quality label ("1080p"). Without it,
-     joining uses your usual quality order; length matching already works. Ask the owner before pushing it to `friends-deploy`.
+   - **Server, live since Dec 22 (owner said yes):** `friends/party-quality` (`80a6906`, 113 tests) passes on the host's quality label
+     ("1080p"), so joining looks for the same quality.
    - Then: shared watchlists, recommendations, movie nights, profiles; phone as remote and keyboard.
 3. **Phase 4 Personal Audio** (the app's main idea): prototype one extra language to one phone on wired headphones
    and measure sync. A standalone sync PoC exists from the first session (owner has the zip + HANDOFF.md).
