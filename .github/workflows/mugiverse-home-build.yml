@@ -8,8 +8,6 @@ on:
     branches: ["launcher"]
     paths-ignore:
       - "**.md"
-      - ".github/workflows/mugiverse-home-look.yml"
-      - ".github/scripts/**"
 
 permissions:
   contents: write
@@ -78,7 +76,16 @@ jobs:
             --target "$GITHUB_SHA" --title "MugiVerse Home" --notes "$NOTES"
           gh release upload mugiverse-home out/MugiVerseHome.apk out/MugiVerseHome-universal.apk --clobber
 
-  # Opens what was just posted on two virtual TVs (Android 11 and 14) and keeps pictures.
+      # The same app, opened up so the virtual TV can be given made-up shows. Never published.
+      - name: Copy for the virtual TV
+        run: ./gradlew :app:assembleFullDebug -Pdebuggable=true -PmugiverseLauncher=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-look-apk
+          path: app/build/outputs/apk/full/debug/app-full-universal-debug.apk
+          retention-days: 1
+
+  # Opens it on two virtual TVs (Android 11 and 14) and keeps pictures.
   look:
     needs: build
     permissions:

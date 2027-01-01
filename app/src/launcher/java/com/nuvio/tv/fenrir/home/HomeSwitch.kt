@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
@@ -107,6 +108,8 @@ class HomeHelperService : AccessibilityService() {
     override fun onServiceConnected() {
         handler.removeCallbacks(tick)
         handler.post(tick)
+        // The TV just started and its own home screen was faster: that one moment is not announced to us.
+        if (prefs.takeHome && SystemClock.elapsedRealtime() < 180_000L) openMugi()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -119,6 +122,10 @@ class HomeHelperService : AccessibilityService() {
         val now = System.currentTimeMillis()
         if (now - lastJump < 700L) return
         lastJump = now
+        openMugi()
+    }
+
+    private fun openMugi() {
         runCatching {
             startActivity(
                 Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)

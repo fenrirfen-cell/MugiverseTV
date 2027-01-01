@@ -30,15 +30,18 @@
     <!-- Opens the TV's own uninstall question. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
-    <application>
+    <application
+        android:banner="@drawable/mugi_home_banner"
+        android:icon="@drawable/mugi_home_icon"
+        tools:replace="android:banner,android:icon">
         <activity
             android:name="com.nuvio.tv.fenrir.home.HomeActivity"
-            android:banner="@mipmap/banner"
+            android:banner="@drawable/mugi_home_banner"
             android:clearTaskOnLaunch="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@drawable/mugi_home_icon"
             android:label="MugiVerse Home"
             android:launchMode="singleTask"
             android:resumeWhilePausing="true"

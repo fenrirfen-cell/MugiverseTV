@@ -201,7 +201,7 @@ private fun HomePageUi(
 
     Box(Modifier.fillMaxSize()) {
         Wallpaper(wallpaper)
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 40.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 24.dp)) {
             TopBar(home, profile, toTop)
             Column(toTop.padding(start = 56.dp, top = 34.dp).height(190.dp).width(640.dp)) {
                 Title(hero?.name ?: "Welcome to MugiVerse", 44)

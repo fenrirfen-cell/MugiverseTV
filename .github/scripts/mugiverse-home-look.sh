@@ -22,12 +22,10 @@ cat > saved.json <<J
 {"contentId":"tt0000002","contentType":"movie","name":"Sample Movie","backdrop":"https://picsum.photos/id/1016/1280/720","videoId":"tt0000002","position":3000000,"duration":6000000,"lastWatched":1700000000000,"genres":[],"ratingVisible":true},
 {"contentId":"tt0000003","contentType":"series","name":"A Show With A Really Long Name Here","backdrop":"https://picsum.photos/id/1018/1280/720","videoId":"tt0000003:2:1","season":2,"episode":1,"position":100000,"duration":1500000,"lastWatched":1600000000000,"genres":[],"ratingVisible":true}]
 J
-OWNER=$(adb shell stat -c %U /data/data/$P | tr -d '\r')
-adb shell ls /data/data/$P/files/cw_enrichment
-adb shell mkdir -p /data/data/$P/files/cw_enrichment
-adb push saved.json /data/data/$P/files/cw_enrichment/inprogress_1.json
-adb shell chown -R $OWNER:$OWNER /data/data/$P/files/cw_enrichment
-adb shell restorecon -R /data/data/$P/files
+adb push saved.json /data/local/tmp/saved.json
+adb shell run-as $P mkdir -p files/cw_enrichment
+adb shell run-as $P cp /data/local/tmp/saved.json files/cw_enrichment/inprogress_1.json
+adb shell run-as $P ls -l files/cw_enrichment
 adb shell am start -W -n $P/com.nuvio.tv.fenrir.home.HomeActivity | tee -a look/start.txt
 shot 03-home 15
 press KEYCODE_DPAD_RIGHT; shot 04-second-app
@@ -61,6 +59,7 @@ adb shell settings put secure accessibility_enabled 1; sleep 3
 adb shell am start -a android.settings.SETTINGS; sleep 4
 press KEYCODE_HOME; shot 13-helper 5
 
+press KEYCODE_DPAD_UP KEYCODE_DPAD_CENTER; shot 13b-resume 20
 # Into the app itself.
 adb shell am start -n $P/com.nuvio.tv.MainActivity; shot 14-mugiverse 25
 press KEYCODE_HOME; shot 15-home-from-app 5

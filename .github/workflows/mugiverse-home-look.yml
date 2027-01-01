@@ -2,11 +2,6 @@
 name: MugiVerse Home pictures
 
 on:
-  push:
-    branches: ["launcher"]
-    paths:
-      - ".github/workflows/mugiverse-home-look.yml"
-      - ".github/scripts/mugiverse-home-look.sh"
   workflow_call:
 
 permissions:
@@ -22,11 +17,12 @@ jobs:
         api: [30, 34]
     steps:
       - uses: actions/checkout@v4
-      - name: Newest MugiVerse Home
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: home-look-apk
+      - name: Virtual TV
         run: |
-          gh release download mugiverse-home -p MugiVerseHome-universal.apk -O home.apk
+          mv app-full-universal-debug.apk home.apk
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           command -v convert || sudo apt-get install -y imagemagick
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
