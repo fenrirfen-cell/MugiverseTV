@@ -1,6 +1,5 @@
 package com.nuvio.tv.fenrir.home
 
-import android.Manifest
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -188,7 +187,7 @@ class HomeActivity : ComponentActivity() {
 
     internal fun askForLastWatched() {
         if (android.os.Build.VERSION.SDK_INT < 26) toast("This TV is too old for that.")
-        else askLastWatched.launch(Manifest.permission.READ_TV_LISTINGS)
+        else askLastWatched.launch(READ_TV_LISTINGS)
     }
 
     internal fun setSleep(minutes: Int?) {

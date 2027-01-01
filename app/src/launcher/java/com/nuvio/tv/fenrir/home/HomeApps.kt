@@ -1,6 +1,5 @@
 package com.nuvio.tv.fenrir.home
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -23,6 +22,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal const val TAG = "MugiHome"
+
+/** A real permission the TV asks about; the SDK just leaves out its name. */
+internal const val READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS"
 
 internal enum class AppGroup { WATCH, MUSIC, GAMES, TOOLS }
 
@@ -180,7 +182,7 @@ internal object HomeApps {
     }
 
     fun canSeeLastWatched(context: Context): Boolean = Build.VERSION.SDK_INT >= 26 &&
-        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_TV_LISTINGS) == PackageManager.PERMISSION_GRANTED
+        ContextCompat.checkSelfPermission(context, READ_TV_LISTINGS) == PackageManager.PERMISSION_GRANTED
 
     suspend fun lastWatched(context: Context): Map<String, LastWatched> = withContext(Dispatchers.IO) {
         if (!canSeeLastWatched(context)) return@withContext emptyMap()
