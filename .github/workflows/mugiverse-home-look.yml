@@ -1,0 +1,44 @@
+# Opens the newest MugiVerse Home on a virtual Android TV and keeps pictures of its screens. Publishes nothing.
+name: MugiVerse Home pictures
+
+on:
+  push:
+    branches: ["launcher"]
+    paths:
+      - ".github/workflows/mugiverse-home-look.yml"
+      - ".github/scripts/mugiverse-home-look.sh"
+  workflow_run:
+    workflows: ["MugiVerse Home build"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest MugiVerse Home
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download mugiverse-home -p MugiVerseHome-universal.apk -O home.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 3072M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/mugiverse-home-look.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: look/
