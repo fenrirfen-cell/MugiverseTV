@@ -682,6 +682,16 @@ androidComponents {
             "MUGIVERSE_TEST",
             com.android.build.api.variant.BuildConfigField("boolean", testBuild.toString(), "Test build"),
         )
+        // MugiVerse Home: the same app plus the launcher in src/launcher (-PmugiverseLauncher=true). Its own app.
+        val launcher = project.findProperty("mugiverseLauncher")?.toString() == "true"
+        if (launcher && variant.buildType != "benchmark") {
+            variant.applicationId.set("com.fenrirread.tv.home")
+            variant.manifestPlaceholders.put("mugiverseAppLabel", "MugiVerse Home")
+        }
+        variant.buildConfigFields?.put(
+            "MUGIVERSE_LAUNCHER",
+            com.android.build.api.variant.BuildConfigField("boolean", launcher.toString(), "MugiVerse Home build"),
+        )
         variant.buildConfigFields?.put(
             "FENRIR_TV",
             com.android.build.api.variant.BuildConfigField("boolean", "true", "Fenrir TV build"),
@@ -701,5 +711,14 @@ androidComponents {
             output.versionCode.set(baseCode * 1000 + buildNumber)
             output.versionName.set("$baseName-r$buildNumber")
         }
+    }
+}
+
+// The launcher's code, manifest and pictures only exist in MugiVerse Home; every other build ignores the folder.
+if (project.findProperty("mugiverseLauncher")?.toString() == "true") {
+    android.sourceSets.getByName("debug") {
+        manifest.srcFile("src/launcher/AndroidManifest.xml")
+        java.srcDir("src/launcher/java")
+        res.srcDir("src/launcher/res")
     }
 }

@@ -19,6 +19,9 @@ class UpdateRepository @Inject constructor(
             val owner = BuildConfig.GITHUB_OWNER
             val repo = BuildConfig.GITHUB_REPO
 
+            // MugiVerse Home never updates itself: every release here belongs to one of the other apps.
+            if (BuildConfig.MUGIVERSE_LAUNCHER) throw NoEligibleUpdateException(channel)
+
             // MugiVerse TV: its builds are published as "mugiversetv-..." releases (older ones as
             // "fenrirtv-...") next to the phone app's; take the newest of those, whatever the channel.
             if (BuildConfig.FENRIR_TV) {

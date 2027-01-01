@@ -1,0 +1,77 @@
+# MugiVerse Home: the TV app plus its own home screen, as a separate app (com.fenrirread.tv.home).
+# Posts only to its own "mugiverse-home" page. It never touches the "tv" release, the test builds or real releases,
+# and no MugiVerse TV app ever updates to it (they only follow their own tags).
+name: MugiVerse Home build
+
+on:
+  push:
+    branches: ["launcher"]
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mugiverse-home-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Keys and signing key
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$LOCAL_PROPERTIES" ] || [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "::error::Secrets LOCAL_PROPERTIES and DEBUG_KEYSTORE_B64 are missing in this repo."
+            exit 1
+          fi
+          printf '%s\n' "$LOCAL_PROPERTIES" > local.properties
+          touch local.dev.properties
+          printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '\r\n\t \"' | base64 -d > "$RUNNER_TEMP/fenrir.jks"
+          {
+            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/fenrir.jks"
+            echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
+            echo "NUVIO_RELEASE_KEY_PASSWORD=android"
+            echo "NUVIO_RELEASE_STORE_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Build MugiVerse Home
+        run: |
+          ./gradlew :app:assembleFullDebug -Pdebuggable=false -PmugiverseLauncher=true --stacktrace
+          mkdir -p out
+          cp app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk out/MugiVerseHome.apk
+          cp app/build/outputs/apk/full/debug/app-full-universal-debug.apk out/MugiVerseHome-universal.apk
+
+      - name: Check it is the right app
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$AAPT" dump badging out/MugiVerseHome.apk | tee badging.txt | head -5
+          grep -q "package: name='com.fenrirread.tv.home'" badging.txt
+          grep -q "leanback-launchable-activity: name='com.nuvio.tv.fenrir.home.HomeActivity'" badging.txt
+          "$AAPT" dump xmltree --file AndroidManifest.xml out/MugiVerseHome.apk | grep -q "android.intent.category.HOME"
+
+      - name: Post to its own page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="MugiVerse TV with its own home screen for Android TV and Google TV. It installs next to MugiVerse TV and doesn't change it.
+
+          Most TVs: **MugiVerseHome.apk**. If your TV refuses it, use MugiVerseHome-universal.apk.
+
+          This is an early version."
+          gh release view mugiverse-home >/dev/null 2>&1 || gh release create mugiverse-home --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "MugiVerse Home" --notes "$NOTES"
+          gh release upload mugiverse-home out/MugiVerseHome.apk out/MugiVerseHome-universal.apk --clobber

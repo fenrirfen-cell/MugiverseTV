@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mugi_home_helper_label" translatable="false">MugiVerse Home button</string>
+    <string name="mugi_home_helper_description" translatable="false">Brings you to MugiVerse when this TV opens its own home screen, and turns the screen off when your sleep timer ends. It does not read what is on your screen.</string>
+    <style name="Theme.MugiHome" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">#0F0A1A</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+</resources>

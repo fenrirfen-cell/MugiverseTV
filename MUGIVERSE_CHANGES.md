@@ -227,3 +227,12 @@ Merge routine: after each stable Nuvio TV release (the build workflow checks dai
   (`-PmugiverseTest=true`), test workflow (fixed `tv` release with the newest APKs).
 - Personal Audio timing test (Dec 22, test builds only): `ui/screens/player/MugiListen.kt` (server, code card, button), Community copy
   `audio/ListenSync.kt`, and for iPhones `MugiListenWeb.kt` + `assets/mugi_listen.html` (QR page). Hooks: PlayerScreen (button after Ask, card), PlayerRuntimeController.onCleared.
+
+## MugiVerse Home: the app plus its own home screen (Jan 1, 2027; branch `launcher` only)
+- A separate app, `com.fenrirread.tv.home`, built with `-PmugiverseLauncher=true`. All its code, manifest and pictures are in
+  `app/src/launcher/`, which every other build ignores. Page: release `mugiverse-home` (workflow `mugiverse-home-build.yml`).
+- `HomeActivity` (the home screen, apart from MainActivity), `HomeUi` (approved boards, 1280 x 720 units), `HomeApps` (apps, last
+  watched, HDMI), `HomeMugi` (reads Continue Watching and the library; never writes), `HomeSwitch` (become / leave home screen, and
+  the optional accessibility helper for TVs that keep their own Home button).
+- Hooks in shared files, all off in the regular app: `app/build.gradle.kts` (`MUGIVERSE_LAUNCHER`, app id, source folder),
+  `AppFeaturePolicy` and `UpdateRepository` (MugiVerse Home never updates itself).

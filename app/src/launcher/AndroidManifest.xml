@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MugiVerse Home only (-PmugiverseLauncher=true). The regular app never includes this folder. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- See the other apps on the TV, and the other home screens (to switch back). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.search.action.GLOBAL_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.media.tv.TvInputService" />
+        </intent>
+    </queries>
+
+    <!-- "Last watched" on other apps' tiles; the TV asks first. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- Opens the TV's own uninstall question. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <application>
+        <activity
+            android:name="com.nuvio.tv.fenrir.home.HomeActivity"
+            android:banner="@mipmap/banner"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="MugiVerse Home"
+            android:launchMode="singleTask"
+            android:resumeWhilePausing="true"
+            android:stateNotNeeded="true"
+            android:taskAffinity="com.fenrirread.tv.home.launcher"
+            android:theme="@style/Theme.MugiHome">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The app's own icon opens the home screen instead, so the TV shows one MugiVerse Home tile. -->
+        <activity
+            android:name="com.nuvio.tv.launcher.AppIconDefault"
+            android:enabled="false"
+            tools:replace="android:enabled" />
+
+        <!-- Optional, off until the owner turns it on in the TV's Accessibility settings. -->
+        <service
+            android:name="com.nuvio.tv.fenrir.home.HomeHelperService"
+            android:exported="true"
+            android:label="@string/mugi_home_helper_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/mugi_home_helper" />
+        </service>
+    </application>
+</manifest>
