@@ -5,7 +5,7 @@ mkdir -p look
 shot() { sleep "${2:-3}"; adb exec-out screencap -p > "look/$1.png"; echo "$1: $(adb shell dumpsys window | grep -m1 mCurrentFocus)" | tee -a look/steps.txt; }
 press() { for k in "$@"; do adb shell input keyevent "$k"; sleep 0.5; done; }
 
-adb root; sleep 3; adb wait-for-device
+adb root; sleep 5; adb wait-for-device; adb shell id; adb shell getprop ro.build.type; adb shell su 0 id
 adb install -r home.apk
 adb logcat -c
 adb shell am start -W -n $P/com.nuvio.tv.fenrir.home.HomeActivity | tee look/start.txt
@@ -64,5 +64,7 @@ adb shell cmd package set-home-activity $P/com.nuvio.tv.fenrir.home.HomeActivity
 adb reboot; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 shot 16-after-restart 35
 adb logcat -d -b crash >> look/crash.txt
+# Small copies in the log, readable without downloading anything.
+for f in look/*.png; do echo "PIC $(basename $f .png) $(convert "$f" -resize 1280x -quality 72 jpg:- | base64 -w0)"; done
 echo "--- crashes"; cat look/crash.txt | head -60; echo "--- log"; head -40 look/log.txt
 exit 0
