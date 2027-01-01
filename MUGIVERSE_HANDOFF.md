@@ -148,3 +148,12 @@ Every change to Nuvio's own files is listed in `MUGIVERSE_CHANGES.md` (keep addi
 - **Never push `friends-deploy` from a sparse/partial checkout**: on Dec 21 that deleted every other file on the branch
   (restored at once, nothing live broke). Check `git show --stat` before pushing it.
 - Pushes that only touch `.md` files don't start a TV test build.
+
+## MugiVerse Home (Jan 1, 2027; branch `launcher` only)
+- Two apps, owner's choice: **MugiVerse TV** stays exactly as it is; **MugiVerse Home** is the same app plus the launcher
+  (`com.fenrirread.tv.home`, page `mugiverse-home`). Don't merge `launcher` into `mugiverse/**` or `fenrir-tv` without asking.
+- Every push to `launcher` builds it, posts it, and opens it on two virtual TVs (Android 11 and 14) with sample shows; small
+  pictures are in the job log ("PIC" lines).
+- Found on the virtual TVs: Google's home screen keeps the Home button even after MugiVerse is chosen. The accessibility helper
+  ("MugiVerse Home button") is what makes Home and turning on land in MugiVerse there.
+- Not built yet: Look settings, Kids mode, screensaver, Spanish MugiVerse Home, "New today" row, updating itself.

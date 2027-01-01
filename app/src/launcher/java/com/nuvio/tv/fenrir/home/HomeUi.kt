@@ -11,6 +11,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -171,6 +173,18 @@ internal fun HomeUi(home: HomeActivity) {
 
 // ------------------------------------------------------------------ Home
 
+/** Moves the page only when something is cut off. The TV default keeps re-centering, which pushed the top bar away. */
+private val StayPut = object : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val end = offset + size
+        return when {
+            offset >= 0f && end <= containerSize -> 0f
+            offset < 0f -> offset
+            else -> end - containerSize
+        }
+    }
+}
+
 @Composable
 private fun HomePageUi(
     home: HomeActivity,
@@ -201,53 +215,55 @@ private fun HomePageUi(
 
     Box(Modifier.fillMaxSize()) {
         Wallpaper(wallpaper)
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 24.dp)) {
-            TopBar(home, profile, toTop)
-            Column(toTop.padding(start = 56.dp, top = 34.dp).height(190.dp).width(640.dp)) {
-                Title(hero?.name ?: "Welcome to MugiVerse", 44)
-                Spacer(Modifier.height(8.dp))
-                Body(hero?.line ?: "Open it to sign in or start watching.", 17, Soft)
-                Spacer(Modifier.height(20.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (hero != null) {
-                        Pill(if (hero.progress != null) "Resume" else "Play", Icons.Rounded.PlayArrow) { HomeMugi.open(home, hero) }
+        CompositionLocalProvider(LocalBringIntoViewSpec provides StayPut) {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = 24.dp)) {
+                TopBar(home, profile, toTop)
+                Column(toTop.padding(start = 56.dp, top = 34.dp).height(176.dp).width(640.dp)) {
+                    Title(hero?.name ?: "Welcome to MugiVerse", 44)
+                    Spacer(Modifier.height(8.dp))
+                    Body(hero?.line ?: "Open it to sign in or start watching.", 17, Soft)
+                    Spacer(Modifier.height(20.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (hero != null) {
+                            Pill(if (hero.progress != null) "Resume" else "Play", Icons.Rounded.PlayArrow) { HomeMugi.open(home, hero) }
+                        }
+                        Pill("Open MugiVerse", if (hero == null) Icons.Rounded.PlayArrow else null) { HomeMugi.openApp(home) }
+                        hero?.minutesLeft?.let { Body("$it min left", 16, Soft) }
                     }
-                    Pill("Open MugiVerse", if (hero == null) Icons.Rounded.PlayArrow else null) { HomeMugi.openApp(home) }
-                    hero?.minutesLeft?.let { Body("$it min left", 16, Soft) }
                 }
-            }
-            Column(
-                toTop.padding(horizontal = 32.dp).fillMaxWidth().glass(30.dp).padding(top = 15.dp, bottom = 6.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(44.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Column(
+                    toTop.padding(horizontal = 32.dp).fillMaxWidth().glass(30.dp).padding(top = 15.dp, bottom = 6.dp),
                 ) {
-                    Title("My apps", 22, Modifier.weight(1f), FontWeight.SemiBold)
-                    home.ports.forEach { port -> Chip(port.name, Icons.Rounded.SettingsInputHdmi) { home.openPort(port) } }
-                    Chip(sleepLabel(home.sleepAt), Icons.Rounded.Bedtime) { home.dialog = HomeDialog.Sleep }
-                }
-                LazyRow(
-                    state = strip,
-                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    itemsIndexed(mine, key = { _, app -> app.pkg }) { i, app ->
-                        AppTile(
-                            app, home.lastWatched[app.pkg], 181.dp, 125.dp,
-                            if (i == 0) Modifier.focusRequester(firstApp) else Modifier,
-                            onLong = { home.dialog = HomeDialog.App(app) },
-                        ) { home.openApp(app) }
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(44.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Title("My apps", 22, Modifier.weight(1f), FontWeight.SemiBold)
+                        home.ports.forEach { port -> Chip(port.name, Icons.Rounded.SettingsInputHdmi) { home.openPort(port) } }
+                        Chip(sleepLabel(home.sleepAt), Icons.Rounded.Bedtime) { home.dialog = HomeDialog.Sleep }
                     }
-                    item(key = "all apps") {
-                        AllAppsTile(home.apps, if (mine.isEmpty()) Modifier.focusRequester(firstApp) else Modifier) { home.page = HomePage.APPS }
+                    LazyRow(
+                        state = strip,
+                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        itemsIndexed(mine, key = { _, app -> app.pkg }) { i, app ->
+                            AppTile(
+                                app, home.lastWatched[app.pkg], 181.dp, 125.dp,
+                                if (i == 0) Modifier.focusRequester(firstApp) else Modifier,
+                                onLong = { home.dialog = HomeDialog.App(app) },
+                            ) { home.openApp(app) }
+                        }
+                        item(key = "all apps") {
+                            AllAppsTile(home.apps, if (mine.isEmpty()) Modifier.focusRequester(firstApp) else Modifier) { home.page = HomePage.APPS }
+                        }
                     }
                 }
+                if (hero == null && library.isEmpty()) GetStarted(home)
+                MugiRow("Keep watching", watching, home)
+                MugiRow("My library", library, home)
             }
-            if (hero == null && library.isEmpty()) GetStarted(home)
-            MugiRow("Keep watching", watching, home)
-            MugiRow("My library", library, home)
         }
     }
 }
