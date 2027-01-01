@@ -8,6 +8,8 @@ on:
     branches: ["launcher"]
     paths-ignore:
       - "**.md"
+      - ".github/workflows/mugiverse-home-look.yml"
+      - ".github/scripts/**"
 
 permissions:
   contents: write
@@ -75,3 +77,10 @@ jobs:
           gh release view mugiverse-home >/dev/null 2>&1 || gh release create mugiverse-home --prerelease --latest=false \
             --target "$GITHUB_SHA" --title "MugiVerse Home" --notes "$NOTES"
           gh release upload mugiverse-home out/MugiVerseHome.apk out/MugiVerseHome-universal.apk --clobber
+
+  # Opens what was just posted on two virtual TVs (Android 11 and 14) and keeps pictures.
+  look:
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mugiverse-home-look.yml

@@ -7,9 +7,7 @@ on:
     paths:
       - ".github/workflows/mugiverse-home-look.yml"
       - ".github/scripts/mugiverse-home-look.sh"
-  workflow_run:
-    workflows: ["MugiVerse Home build"]
-    types: [completed]
+  workflow_call:
 
 permissions:
   contents: read
@@ -18,6 +16,10 @@ jobs:
   look:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
     steps:
       - uses: actions/checkout@v4
       - name: Newest MugiVerse Home
@@ -30,7 +32,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: android-tv
           arch: x86
           profile: tv_1080p
@@ -41,5 +43,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: look
+          name: look-${{ matrix.api }}
           path: look/

@@ -12,6 +12,8 @@ adb shell am start -W -n $P/com.nuvio.tv.fenrir.home.HomeActivity | tee look/sta
 shot 01-first-start 20
 press KEYCODE_BACK; shot 02-home-empty
 
+press KEYCODE_DPAD_DOWN; shot 02b-get-started
+
 # Made-up watch history, so the real layout shows. Only on this virtual TV.
 adb shell am force-stop $P
 NOW=$(date +%s)000
@@ -35,9 +37,12 @@ press KEYCODE_DPAD_UP KEYCODE_DPAD_UP; shot 07-hero
 press KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT; shot 08-top-bar
 adb shell am force-stop $P
 adb shell am start -W -n $P/com.nuvio.tv.fenrir.home.HomeActivity; sleep 12
-for i in 1 2 3 4 5 6 7 8 9; do press KEYCODE_DPAD_RIGHT; done
+press KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT
 press KEYCODE_DPAD_CENTER; shot 09-all-apps 5
 press KEYCODE_DPAD_RIGHT KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN; shot 10-all-apps-down
+
+adb shell am force-stop $P; adb shell am start -W -n $P/com.nuvio.tv.fenrir.home.HomeActivity; sleep 12
+press KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_UP KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER; shot 10b-settings
 
 # As the TV's home screen.
 adb shell cmd package set-home-activity $P/com.nuvio.tv.fenrir.home.HomeActivity
@@ -65,6 +70,8 @@ adb reboot; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop
 shot 16-after-restart 35
 adb logcat -d -b crash >> look/crash.txt
 # Small copies in the log, readable without downloading anything.
-for f in look/*.png; do echo "PIC $(basename $f .png) $(convert "$f" -resize 1280x -quality 72 jpg:- | base64 -w0)"; done
+for f in look/*.png; do
+  convert "$f" -resize 1280x -quality 70 jpg:- | base64 -w 20000 | while read -r part; do echo "PIC $(basename "$f" .png) $part"; done
+done
 echo "--- crashes"; cat look/crash.txt | head -60; echo "--- log"; head -40 look/log.txt
 exit 0

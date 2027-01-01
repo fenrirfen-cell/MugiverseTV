@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalFoundationApi::class, ExperimentalTvMaterial3Api::class)
+@file:OptIn(ExperimentalFoundationApi::class, ExperimentalTvMaterial3Api::class, ExperimentalTextApi::class)
 
 package com.nuvio.tv.fenrir.home
 
@@ -85,8 +85,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,7 +111,6 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.nuvio.tv.R
 import com.nuvio.tv.fenrir.MugiDesign
-import com.nuvio.tv.ui.theme.InterFamily
 import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -119,10 +120,17 @@ import kotlinx.coroutines.withContext
 // The approved boards are 1280 x 720, so the launcher lays itself out in exactly those units on every TV.
 private const val BOARD_WIDTH = 1280f
 
+private fun weighted(font: Int, weight: FontWeight) =
+    Font(font, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+
 private val Grotesk = FontFamily(
-    Font(R.font.space_grotesk_variable, FontWeight.Medium),
-    Font(R.font.space_grotesk_variable, FontWeight.SemiBold),
-    Font(R.font.space_grotesk_variable, FontWeight.Bold),
+    weighted(R.font.space_grotesk_variable, FontWeight.SemiBold),
+    weighted(R.font.space_grotesk_variable, FontWeight.Bold),
+)
+private val Inter = FontFamily(
+    weighted(R.font.inter_variable, FontWeight.Normal),
+    weighted(R.font.inter_variable, FontWeight.SemiBold),
+    weighted(R.font.inter_variable, FontWeight.Bold),
 )
 private val Soft = Color(0xFFD5D0E2)
 private val LightInk = Color(0xFFF7F4FF)
@@ -237,8 +245,33 @@ private fun HomePageUi(
                     }
                 }
             }
+            if (hero == null && library.isEmpty()) GetStarted(home)
             MugiRow("Keep watching", watching, home)
             MugiRow("My library", library, home)
+        }
+    }
+}
+
+/** Before there is anything to watch: the few things worth doing first. Gone as soon as MugiVerse has shows to offer. */
+@Composable
+private fun GetStarted(home: HomeActivity) {
+    Title("Get started", 22, Modifier.padding(start = 56.dp, top = 24.dp, bottom = 14.dp), FontWeight.SemiBold)
+    Row(Modifier.padding(horizontal = 56.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        StartCard("Sign in to MugiVerse", "Your shows then appear right here.") { HomeMugi.openApp(home) }
+        if (!home.isHome && !home.helperOn) StartCard("Make this my home screen", "Start here every time.") { home.becomeHome() }
+        if (!home.seesLastWatched) StartCard("Show what I last watched", "On the tiles of apps that share it.") { home.askForLastWatched() }
+    }
+}
+
+@Composable
+private fun StartCard(title: String, text: String, onClick: () -> Unit) {
+    Focusable(onClick, Modifier.size(330.dp, 104.dp), 20.dp, label = title) { focused ->
+        Column(
+            Modifier.fillMaxSize().background(if (focused) LightInk else Color(0x24FFFFFF)).padding(horizontal = 22.dp),
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Body(title, 18, if (focused) MugiDesign.Ink else MugiDesign.Text, weight = FontWeight.SemiBold)
+            Body(text, 14, if (focused) Color(0xFF4A3A66) else Soft)
         }
     }
 }
@@ -528,7 +561,7 @@ private fun Art(url: String?, strong: Boolean = false) {
 
 @Composable
 private fun Title(text: String, size: Int, modifier: Modifier = Modifier, weight: FontWeight = FontWeight.Bold, lines: Int = 1) =
-    Text(text, modifier, MugiDesign.Text, size.sp, fontFamily = Grotesk, fontWeight = weight, maxLines = lines, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier, MugiDesign.Text, size.sp, fontFamily = Grotesk, fontWeight = weight, letterSpacing = 0.sp, lineHeight = (size * 1.2f).sp, maxLines = lines, overflow = TextOverflow.Ellipsis)
 
 @Composable
 private fun Body(
@@ -540,7 +573,7 @@ private fun Body(
     align: TextAlign? = null,
     lines: Int = 1,
 ) = Text(
-    text, modifier, color, size.sp, fontFamily = InterFamily, fontWeight = weight, textAlign = align, maxLines = lines,
+    text, modifier, color, size.sp, fontFamily = Inter, fontWeight = weight, letterSpacing = 0.sp, lineHeight = (size * 1.35f).sp, textAlign = align, maxLines = lines,
     overflow = TextOverflow.Ellipsis,
 )
 
